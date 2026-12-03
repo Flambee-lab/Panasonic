@@ -1,0 +1,10 @@
+{
+  "buildCommand": "npm run build --workspace=@panasonic/alarm-rules-main-flow",
+  "outputDirectory": "alarm-rules-main-flow/dist",
+  "rewrites": [
+    { "source": "/monitor", "destination": "/monitor.html" },
+    { "source": "/dashboard", "destination": "/dashboard.html" },
+    { "source": "/alarm-rules", "destination": "/alarm-rules.html" },
+    { "source": "/live-events", "destination": "/live-events.html" }
+  ]
+}
