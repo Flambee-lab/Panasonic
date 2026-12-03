@@ -4295,6 +4295,7 @@ input {
 
 .camera-transfer__assigned .camera-transfer__list.is-empty {
   display: flex;
+  flex-direction: column;
   padding: 16px;
 }
 
