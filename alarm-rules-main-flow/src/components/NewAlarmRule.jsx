@@ -418,7 +418,7 @@ export default function NewAlarmRule({ initial = null, rules = [], exceptionCata
   const sheetOpen = eventsOpen || scheduleOpen || camerasOpen || exceptionsOpen;
 
   return (
-    <main className={["alarm-rule", "alarm-rule--workspace", initial ? "is-editing" : "is-creating", sheetOpen ? "is-behind" : "", scrolled ? "is-scrolled" : "", "is-actions"].filter(Boolean).join(" ")}>
+    <main className={["alarm-rule", "alarm-rule--workspace", initial ? "is-editing" : "is-creating", sheetOpen ? "is-behind" : "", scrolled ? "is-scrolled" : "", showActions ? "is-actions" : ""].filter(Boolean).join(" ")}>
       <div className="alarm-rule__plane" inert={sheetOpen || guard ? true : undefined}>
       <button type="button" className="alarm-rule__close" aria-label="Close" onClick={askLeave}>
         <img src="/assets/alarm-rules/workspace/close.svg" alt="" />

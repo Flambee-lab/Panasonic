@@ -374,7 +374,7 @@
 .workspace-rule-picker__table .is-locked { opacity:.5; cursor:default; }
 @media(max-width:700px) { .workspace-rule-picker .workspace-picker__body { padding:24px 20px; } }
 
-/* Reveal pending edit actions without changing the reserved content height. */
+/* Reveal edit actions only while there are pending changes. */
 .alarm-rule--workspace.is-editing:not(.workspace-exception-editor) .alarm-rule__plane { overflow:clip; }
 .alarm-rule--workspace.is-editing:not(.workspace-exception-editor) .alarm-rule__footer {
   animation:rule-edit-actions-enter 480ms cubic-bezier(.22,1,.36,1) both;
