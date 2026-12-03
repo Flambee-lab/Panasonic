@@ -97,7 +97,7 @@
 }
 
 .exception-flow__picker .exception-sheet__panel {
-  min-height: min(520px, calc(100% - 24px));
+  min-height: var(--alarm-sheet-min-height);
 }
 
 .exception-flow__picker-body {

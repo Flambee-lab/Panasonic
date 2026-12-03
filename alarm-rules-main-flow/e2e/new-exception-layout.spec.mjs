@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const browser=await chromium.launch();
+try {
+ const page=await browser.newPage({viewport:{width:1366,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(`${process.env.BASE_URL||'http://127.0.0.1:5173'}/alarm-rules`);
+ await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();await page.getByRole('button',{name:/Add exceptions/}).click();await page.getByRole('button',{name:'New exception',exact:true}).click();
+ const form=page.locator('.exception-layout');await form.waitFor();await page.waitForTimeout(600);
+ await form.getByRole('textbox',{name:'Exception name',exact:true}).fill('Early closing');
+ await form.screenshot({path:'/tmp/panasonic-new-exception-layout.png'});
+ const left=await form.locator('.exception-layout__left').boundingBox(),right=await form.locator('.exception-layout__right').boundingBox();assert.ok(left.x+left.width<=right.x+1);assert.equal(right.width,409);
+ const month=await form.locator('.exception-new__month p').innerText(),[monthName,year]=month.split(' ');
+ await form.getByRole('button',{name:`${monthName} 16, ${year}`,exact:true}).click();await form.getByRole('button',{name:`${monthName} 24, ${year}`,exact:true}).click();assert.ok(await form.getByRole('button',{name:'Clear (2)',exact:true}).isEnabled());
+ await form.getByRole('button',{name:'Clear (2)',exact:true}).click();await form.getByRole('tab',{name:'Date range',exact:true}).click();await form.getByRole('button',{name:`${monthName} 16, ${year}`,exact:true}).click();await form.getByRole('button',{name:`${monthName} 18, ${year}`,exact:true}).click();assert.equal(await form.locator('.exception-new__days [aria-pressed="true"]').count(),3);
+ await form.getByRole('button',{name:'Repeats yearly',exact:true}).click();assert.equal(await form.getByRole('button',{name:'Repeats yearly',exact:true}).getAttribute('aria-pressed'),'false');
+ const track=form.locator('.exception-timeline__track'),r=await track.boundingBox(),x=n=>r.x+12+(r.width-24)*n/1440;
+ await page.mouse.move(x(485),r.y+19);await page.mouse.down();await page.mouse.move(x(720),r.y+19,{steps:8});await page.mouse.up();
+ const dialog=page.locator('.range-dialog__panel');assert.equal(await dialog.count(),0);
+ assert.equal(await track.locator('.is-range').count(),1);
+ await form.screenshot({path:'/tmp/panasonic-new-exception-filled.png'});
+ await page.mouse.click(x(600),r.y+19);await dialog.waitFor();assert.equal(await dialog.locator('h2').innerText(),'Edit time range');await dialog.getByRole('button',{name:'Close',exact:true}).click();
+ await form.getByRole('button',{name:'Save Exception',exact:true}).click();await form.waitFor({state:'detached'});assert.ok(await page.getByRole('dialog',{name:'Exceptions',exact:true}).getByText('Early closing',{exact:true}).isVisible());
+ await page.getByRole('button',{name:'Edit Early closing',exact:true}).click();await form.waitFor();
+ assert.equal(await form.getByRole('textbox',{name:'Exception name',exact:true}).inputValue(),'Early closing');
+ assert.equal(await form.locator('.exception-new__days [aria-pressed="true"]').count(),3);
+ assert.equal(await form.getByRole('button',{name:'Repeats yearly',exact:true}).getAttribute('aria-pressed'),'false');
+ assert.equal(await form.locator('.exception-timeline__piece.is-range').count(),1);
+ await page.setViewportSize({width:700,height:800});await page.waitForTimeout(200);
+ assert.ok(await form.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+ await form.getByRole('button',{name:'Cancel',exact:true}).click();
+ assert.deepEqual(errors,[]);console.log('✓ New layout, single/range dates, Clear, yearly toggle, draw/edit time range without weekday options and save work end to end.');
+}finally{await browser.close();}

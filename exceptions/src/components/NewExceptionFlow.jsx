@@ -180,12 +180,11 @@ export default function NewExceptionFlow({
       key={section.id}
       aria-describedby={visibleErrors[section.id] ? `${titleId}-${section.id}-error` : undefined}
     >
-      {applied ? <header className="alarm-rule__section-head">
+      {applied ? <button type="button" className="alarm-rule__section-head" aria-label={`Edit ${section.label.toLowerCase()}`} onClick={() => openEditor(section.id)}>
         <span>{section.label}{section.id === "rules" ? ` (${selectedRules.length})` : ""}</span>
-        <button type="button" className="alarm-rule__section-edit" aria-label={`Edit ${section.label.toLowerCase()}`} onClick={() => openEditor(section.id)}>
-          <img src="/assets/alarm-rules/edit.svg" alt="" />
-        </button>
-      </header> : null}
+        <span className="alarm-rule__section-edit-label" aria-hidden="true">Edit</span>
+          <span className="alarm-rule__section-edit" aria-hidden="true"><img src="/assets/alarm-rules/edit.svg" alt="" /></span>
+      </button> : null}
       <div className={`alarm-rule__section-body exception-flow__section-body${applied ? "" : " is-empty"}`}>
         {applied ? content : <div className="alarm-rule__add-shell">
           <button type="button" className="alarm-rule__add" aria-invalid={Boolean(visibleErrors[section.id])} onClick={() => openEditor(section.id)}>
@@ -208,7 +207,7 @@ export default function NewExceptionFlow({
         <div className="alarm-rule__body" ref={bodyRef} onScroll={() => setScrolled((bodyRef.current?.scrollTop ?? 0) > 48)}>
           <section className="alarm-rule__card">
             <header className="alarm-rule__header">
-              <span className="alarm-rule__mark" aria-hidden="true"><span className="alarm-rule__mark-spin"><img src="/assets/alarm-rules/rule-mark.svg" alt="" /></span></span>
+              <span className="alarm-rule__mark" aria-hidden="true"><span className="alarm-rule__mark-spin"><img src="/assets/alarm-rules/header-placeholder.svg" alt="" /></span></span>
               <div className="alarm-rule__heading">
                 <h1>{initial ? "Edit exception" : "New exception"}</h1>
                 <p>Set dates and hours, then choose the alarm rules that use this exception.</p>

@@ -65,6 +65,8 @@ export default function PeoplePickerSheet({
 }) {
   useReviewScope("PeoplePickerSheet");
   const localTitleId = useId();
+  const errorId = useId();
+  const [attempted, setAttempted] = useState(false);
   const titleId = titleIdProp ?? localTitleId;
   const [query, setQuery] = useReviewState("PeoplePickerSheet:query", "");
   const [draft, setDraft] = useReviewState("PeoplePickerSheet:draft", () => new Set(selectedIds));
@@ -358,11 +360,12 @@ export default function PeoplePickerSheet({
           </div>
         </div>
 
+        {attempted&&!draft.size?<p className="modal-validation" role="alert" id={errorId}>Select at least one person.</p>:null}
         <div className="people-sheet__actions">
           <button type="button" className="event-sheet__cancel" onClick={onBack}>
             Cancel
           </button>
-          <button type="button" className="event-sheet__save" disabled={draft.size === 0 && selectedIds.length === 0} onClick={() => onSave([...draft])}>
+          <button type="button" className={`event-sheet__save${!draft.size?' is-incomplete':''}`} aria-describedby={attempted&&!draft.size?errorId:undefined} onClick={() => {setAttempted(true);if(draft.size)onSave([...draft]);}}>
             <span className="stable-label is-centered">
               <span className="is-current">{addLabel}</span>
               <span aria-hidden="true">Add {PEOPLE.length} people</span>

@@ -1,0 +1,7 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Cameras">
+<path id="Icon" d="M18.2292 16.7847L23.6541 19.4569C24.2165 19.7992 24.8066 19.5974 24.7914 18.8835L24.7534 9.43977C24.7054 8.66468 24.2479 8.45318 23.5744 8.81139L18.2139 11.2476M5.83311 21.5836H15.5812C17.0309 21.5836 18.2062 20.4228 18.2062 18.991L18.2292 15.6657L18.2062 9.00949C18.2062 7.57764 17.0309 6.41689 15.5812 6.41689H5.83311C4.38336 6.41689 3.20811 7.57764 3.20811 9.00949V18.991C3.20811 20.4228 4.38336 21.5836 5.83311 21.5836Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#4D4D55"/>
+<path id="Icon_2" d="M12 11L12 15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#4D4D55"/>
+<path id="Icon_3" d="M14 13H10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#4D4D55"/>
+</g>
+</svg>

@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="13.4132" height="12.2" viewBox="0 0 13.4132 12.2" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 1321314910">
+<path id="Icon" d="M6.71234 9.01279L6.71234 8.9668M6.71234 4.10028L6.71234 6.99806" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="white" stroke-opacity="0.8"/>
+<mask id="stroke0_0_59" maskUnits="userSpaceOnUse" x="-0.528768" y="-0.8" width="14" height="13" fill="black">
+<rect fill="white" x="-0.528768" y="-0.8" width="14" height="13"/>
+<path d="M5.84059 1.7C6.22549 1.03333 7.18774 1.03333 7.57264 1.7L12.076 9.5C12.4609 10.1667 11.9797 11 11.2099 11H2.20328C1.43348 11 0.952357 10.1667 1.33726 9.5L5.84059 1.7Z"/>
+</mask>
+<path id="Polygon 15" d="M2.20328 11H11.2099C11.9797 11 12.4609 10.1667 12.076 9.5L7.57264 1.7C7.18774 1.03333 6.22549 1.03333 5.84059 1.7L1.33726 9.5C0.952357 10.1667 1.43348 11 2.20328 11Z" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke="white" stroke-opacity="0.8" mask="url(#stroke0_0_59)"/>
+</g>
+</svg>

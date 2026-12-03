@@ -6,13 +6,13 @@ const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 const panel = page.locator('.exception-sheet__panel');
 const idle = () => page.waitForFunction(() => !document.querySelector('.exception-sheet__panel')?.inert);
-let largestHeight = 0;
+let minimumHeight = 0;
 async function singlePanel() {
   await idle();
   assert.equal(await panel.count(), 1);
   const height = await panel.evaluate(n => n.offsetHeight);
-  assert.ok(height >= largestHeight, `Modal shrank from ${largestHeight} to ${height}`);
-  largestHeight = height;
+  if (!minimumHeight) minimumHeight = height;
+  assert.ok(height >= minimumHeight - 2, `Modal below Exceptions minimum: ${height} < ${minimumHeight}`);
   assert.equal(await page.locator('.exception-sheet__backdrop').count(), 1);
   assert.equal(await page.locator('.exception-sheet.is-stacked').count(), 0);
   assert.ok(await panel.evaluate(n => n === window.exceptionPanel));

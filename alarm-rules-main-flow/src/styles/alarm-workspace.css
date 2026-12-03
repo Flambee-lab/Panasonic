@@ -1,0 +1,475 @@
+/* Alarm Rules workspace — Figma 8007:76338. */
+.alarm-workspace{height:100dvh;background:#24252f;color:#fff;font-family:Inter,ui-sans-serif,system-ui,sans-serif;font-size:14px}
+.alarm-workspace__plane{height:100%;position:relative;display:flex;flex-direction:column}
+.alarm-workspace__scroll{flex:1;min-height:0;overflow:auto}
+.alarm-workspace__content{width:calc(100% - 48px);max-width:1056px;margin:0 auto;padding:56px 0 48px;position:relative;transform:translateX(-15px)}
+.alarm-workspace__header{height:48px;position:relative;display:flex;align-items:flex-start}
+.alarm-workspace__header h1{margin:0;font-size:20px;font-weight:600;line-height:28px}
+.alarm-workspace__mark{position:absolute;left:-52px;top:-2px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;transform:rotate(-10deg)}
+.alarm-workspace__mark img{display:block;max-width:none}
+.alarm-workspace__back{position:absolute;z-index:2;top:7px;left:8px;width:40px;height:40px;border:0;border-radius:8px;background:#ffffff14;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.alarm-workspace__back img,.workspace-icon-button img{display:block;max-width:none;flex:none}
+.alarm-workspace__back:hover{background:#ffffff26}
+.alarm-workspace__tabs{display:flex;border-bottom:1px solid #ffffff0d}
+.alarm-workspace__tabs button{display:flex;align-items:center;justify-content:space-between;gap:4px;width:136px;height:36px;padding:0 12px;border:0;border-bottom:1px solid transparent;border-radius:8px 8px 0 0;background:transparent;color:#fff9;font:600 14px/20px Inter,system-ui,sans-serif;letter-spacing:-.4px;cursor:pointer}
+.alarm-workspace__tabs button[aria-selected=true]{background:#67677642;border-bottom-color:#fff6;color:white}
+.alarm-workspace__count{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:12px;background:#292a36;color:#b7b9c6;font-size:12px;font-weight:500}
+.alarm-workspace__intro{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 0 20px 16px;min-height:84px}
+.alarm-workspace__intro p{font-size:14px;line-height:20px;margin:0;max-width:calc(100% - 224px)}
+.alarm-workspace__new{flex:none;min-width:200px;height:40px;padding:8px 16px;border:0;border-radius:8px;background:#6266e61f;color:#707ef4;font-size:14px;font-weight:500;letter-spacing:-.4px;cursor:pointer}
+.alarm-workspace__new:hover{background:#6266e638}
+.alarm-workspace__table-scroll{overflow:auto}
+.alarm-workspace__rules,.alarm-workspace__exceptions{min-width:820px}
+.workspace-rule-head,.workspace-rule-row{display:grid;grid-template-columns:40px 192px minmax(120px,1fr) minmax(120px,1fr) 84px;gap:16px;padding:16px;align-items:start}
+.workspace-rule-head,.workspace-exception-head{padding-top:0;padding-bottom:8px;min-height:26px;font-size:12px;line-height:18px;color:#b9bbc9;font-weight:500}
+.workspace-rule-head>span:first-child{text-align:center}
+.workspace-rule-row,.workspace-exception-row{background:#6767761a;border-radius:8px;border-bottom:1px solid #1d1f27;min-height:70px;font-size:12px;line-height:20px;color:#fffc}
+.workspace-rule-name{display:flex;flex-direction:column;min-width:0}
+.workspace-rule-name strong,.workspace-exception-row>strong{font-size:14px;line-height:18px;font-weight:600;color:#fff;overflow-wrap:anywhere}
+.workspace-rule-name small{font-size:12px;line-height:20px}
+.workspace-lock-note{color:#b9bbc9}
+.workspace-switch{display:block;position:relative;width:35px;height:20px;margin:0 auto;padding:0;border:0;border-radius:999px;background:#ffffff1a;cursor:pointer}
+.workspace-switch>span{position:absolute;left:2px;top:2px;display:flex;justify-content:center;align-items:center;width:16px;height:16px;border-radius:50%;background:#fff;transition:left 160ms ease}
+.workspace-switch.is-on{background:#6266e6}
+.workspace-switch.is-on>span{left:17px;background:#ffffff80}
+.workspace-switch img{display:block;max-width:none}
+.workspace-switch:disabled{cursor:not-allowed;opacity:.5}
+.workspace-row-actions{display:flex;gap:8px;justify-content:flex-end}
+.workspace-icon-button{display:inline-flex;align-items:center;justify-content:center;flex:none;width:38px;height:38px;padding:0;border:0;border-radius:6px;background:#6767761a;cursor:pointer;color:inherit}
+.workspace-icon-button:hover{background:#828aec29}
+.workspace-icon-button:disabled{opacity:.4;cursor:not-allowed}
+.workspace-exception-head,.workspace-exception-row{display:grid;grid-template-columns:minmax(150px,1fr) minmax(190px,1fr) minmax(135px,1fr) 124px 84px;gap:16px;padding:16px;align-items:start}
+.workspace-exception-head{padding-top:0;padding-bottom:8px}
+.workspace-exception-row{min-height:72px}
+.workspace-dates{display:flex;flex-direction:column}
+.workspace-usage{padding:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;min-width:24px;text-align:left}
+.workspace-usage:hover{text-decoration:underline;color:#828aec}
+.workspace-empty{min-height:280px}
+.workspace-empty h2{margin:0;color:#f2f2f7;font-size:18px;font-weight:600;line-height:1.5}
+.alarm-workspace__footer{display:flex;justify-content:flex-end;gap:12px;flex:none;min-height:68px;padding:16px 20px;background:#1d1f27;border-top:1px solid #303039;animation:workspace-save-in 160ms ease both}
+.workspace-primary,.workspace-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:120px;padding:7px 16px 9px;border:1px solid #6266e6;border-radius:8px;background:transparent;color:#7d81ff;font-size:14px;line-height:20px;letter-spacing:-.4px;cursor:pointer}
+.workspace-primary{background:#6266e6;color:white}
+.workspace-primary:disabled{opacity:.4;cursor:not-allowed}
+.workspace-secondary:hover{background:#6266e61f}
+.workspace-primary:hover{background:#7477ed}
+.workspace-toast{position:relative;display:flex;align-items:center;gap:24px;overflow:hidden;padding:16px 20px;border:1px solid #49495b;border-radius:8px;background:#333642;color:white;box-shadow:0 8px 30px #0006;font:14px/20px Inter,system-ui,sans-serif}
+.workspace-guard,.workspace-picker{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;color:#fff;font-family:Inter,system-ui,sans-serif}
+.workspace-guard__backdrop,.workspace-picker__backdrop{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000000b8;cursor:default}
+.workspace-guard__panel{position:relative;width:637px;max-width:100%;border:1px solid #3b3b44;border-radius:16px;overflow:hidden;background:linear-gradient(270deg,#171b2400,#171b244d),#24252f;box-shadow:0 4px 30px #0009}
+.workspace-guard__close{position:absolute;right:20px;top:18px;width:26px;height:26px;padding:5px;border:0;border-radius:5.2px;background:#67677666;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.workspace-guard__close img{display:block;max-width:none}
+.workspace-guard__copy{padding:24px 24px 32px}
+.workspace-guard__copy h2{margin:0 26px 12px 0;font-size:18px;font-weight:600;line-height:26px;color:#f4f4f7}
+.workspace-guard__copy p{margin:0;font-size:14px;line-height:20px}
+.workspace-guard__actions{padding:16px;display:flex;gap:12px;background:#1d1f27}
+.workspace-guard__actions button{height:40px;min-width:160px;flex:1;padding:4px 16px;border:1px solid #7d81ff;border-radius:8px;background:transparent;color:#8185ff;font-size:14px;font-weight:600;letter-spacing:-.07px;cursor:pointer}
+.workspace-guard__actions .is-danger{color:#ff5858;border-color:#ff5858}
+.workspace-guard__actions .is-primary{background:#6266e6;border-color:#6266e6;color:white;flex:1.6}
+.workspace-picker{z-index:60}
+.workspace-picker__panel{position:relative;display:flex;flex-direction:column;width:920px;max-width:100%;max-height:90dvh;border:1px solid #3b3b44;border-radius:16px;background:#24252f;box-shadow:0 4px 30px #0009;overflow:hidden}
+.workspace-picker__panel header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid #ffffff0d}
+.workspace-picker__panel header h2{font-size:20px;margin:0}
+.workspace-picker__panel footer{display:flex;justify-content:flex-end;gap:12px;padding:16px 20px;background:#1d1f27}
+.workspace-picker__body{overflow:auto;padding:24px}
+.workspace-picker__search input{width:100%;height:44px;padding:12px 16px 12px 44px;border:1px solid #676776;border-radius:8px;background:#1d1f27;color:#fff;font:14px/20px Inter,system-ui,sans-serif}
+.workspace-picker__body>p{color:#b9bbc9;font-size:13px;line-height:20px}
+.workspace-assignment{display:grid;grid-template-columns:20px 1fr 120px 120px;gap:12px;align-items:center;padding:16px;background:#6767761a;border-radius:8px;border-bottom:1px solid #1d1f27;font-size:12px;cursor:pointer;transition:background-color 120ms ease}
+.workspace-assignment:not(.is-locked):hover{background:#ffffff0d}
+.workspace-assignment.is-selected{background:#6266e61f}
+.workspace-assignment.is-selected:not(.is-locked):hover{background:#6266e638}
+.workspace-assignment:not(.is-locked):has(input:focus-visible){outline:2px solid #828aec;outline-offset:-2px}
+.workspace-assignment input{appearance:none;display:block;flex:none;width:16px;height:16px;margin:0;border:1px solid #ffffff40;border-radius:3px;background:#1d1f27;cursor:inherit}
+.workspace-assignment input:checked{border-color:#828aec;background:#6266e6 url('/assets/alarm-rules/cameras/selection-check.svg') center no-repeat}
+.workspace-assignment:not(.is-locked):hover input{border-color:#828aec}
+.workspace-assignment input:focus-visible{outline:none}
+.workspace-assignment strong{display:block;font-size:14px;line-height:20px;font-weight:600}
+.workspace-assignment small{display:block;color:#b9bbc9;line-height:20px}
+.workspace-assignment.is-locked{opacity:.5;cursor:not-allowed}
+.alarm-rule--workspace .alarm-rule__card{padding:24px max(24px,calc((100% - 1240px)/2)) 8px;width:100%;max-width:none;margin:0}
+.alarm-rule--workspace .alarm-rule__header{margin:0 0 32px;padding:0 0 0 12px;gap:0;min-height:48px}
+.alarm-rule--workspace .alarm-rule__mark{display:none}
+.alarm-rule--workspace .alarm-rule__heading h1{display:flex;gap:8px;align-items:center;font-size:20px;line-height:28px;white-space:nowrap}
+.alarm-rule--workspace .alarm-rule__heading h1>span:first-child,.workspace-breadcrumb{opacity:.6}
+.alarm-rule--workspace .alarm-rule__heading h1 strong{font-size:20px;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.alarm-rule--workspace .alarm-rule__heading p{font-size:14px;line-height:20px;color:#b7b9c6;max-width:none;margin:0}
+.alarm-rule--workspace .alarm-rule__close{left:8px;top:7px;width:40px;height:40px;border-radius:8px;background:#ffffff14;padding:10px;z-index:4}
+.alarm-rule--workspace .alarm-rule__chrome>.alarm-rule__kebab{align-self:center}
+.alarm-rule--workspace.is-scrolled .alarm-rule__chrome{pointer-events:auto}
+.alarm-rule--workspace .alarm-rule__close img{max-width:none}
+.alarm-rule--workspace .alarm-rule__body{padding:0 0 8px}
+.alarm-rule--workspace.is-actions .alarm-rule__body{height:calc(100% - 68px);padding-bottom:8px}
+.alarm-rule--workspace .alarm-rule__footer{height:68px;left:0;right:0;padding:16px 20px;background:#1d1f27;border-top:1px solid #303039}
+.alarm-rule--workspace .alarm-rule__footer>button{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:120px;height:36px;padding:0 16px;border-radius:8px;font:500 14px/20px Inter,system-ui,sans-serif;letter-spacing:-.4px}
+.alarm-rule--workspace .alarm-rule__create.is-incomplete{background:linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.4)),#6266e6;color:#999;opacity:1;cursor:pointer;box-shadow:none}
+.alarm-rule--workspace .alarm-rule__footer .alarm-rule__back{color:#7d81ff}
+.alarm-rule--workspace .alarm-rule__nav{top:66px}
+.alarm-rule--workspace .alarm-rule__name{height:52px;font-size:14px}
+.alarm-rule--workspace .alarm-rule__section.is-current{outline:0}
+.alarm-rule--workspace .alarm-rule__section-head{min-height:50px}
+.alarm-rule--workspace .alarm-rule__section-body.is-events:not(.is-empty){padding:16px}
+.alarm-rule--workspace .alarm-rule__applied-item{padding:16px;min-height:98px}
+.alarm-rule--workspace .alarm-rule__applied-chips{gap:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.alarm-rule--workspace .alarm-rule__people{flex:1;min-width:0}
+.alarm-rule--workspace .alarm-rule__person{height:32px;min-width:0;padding:0;display:flex;justify-content:space-between}
+.alarm-rule--workspace .alarm-rule__person>span:first-child{padding-left:8px;font-size:12px}
+.alarm-rule--workspace .alarm-rule__person img{max-width:none}
+.alarm-rule--workspace .alarm-rule__week{padding:16px;border:1px solid #ffffff05;border-radius:8px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/12 - 1px),#ffffff06 calc(100%/12 - 1px),#ffffff06 calc(100%/12))}
+.alarm-rule--workspace .alarm-rule__section-body.is-schedules:not(.is-empty){padding:16px}
+.alarm-rule--workspace .alarm-rule__schedule{padding:0}
+.alarm-rule--workspace .alarm-rule__week-hours{height:26px}
+.alarm-rule--workspace .alarm-rule__week-row{height:40px}
+.alarm-rule--workspace .alarm-rule__week-hours,.alarm-rule--workspace .alarm-rule__week-row{grid-template-columns:104px 1fr;gap:16px}
+.alarm-rule--workspace .alarm-rule__week-bar{height:20px}
+.alarm-rule--workspace .alarm-rule__week-bar span{border-radius:0}
+.alarm-rule--workspace .alarm-rule__week-scale span,.alarm-rule--workspace .alarm-rule__week-row>span{font-size:12px;font-weight:400}
+.alarm-rule--workspace .alarm-rule__week-marker span{font-size:12px;line-height:16px}
+.alarm-rule--workspace .camera-applied__row{padding:16px;align-items:flex-start;gap:24px}
+.alarm-rule--workspace .camera-applied__title{width:calc(34% - 24px);align-items:flex-start;gap:12px}
+.alarm-rule--workspace .camera-applied__title p{font-size:14px;line-height:20px;white-space:normal}
+.alarm-rule--workspace .camera-applied__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+.alarm-rule--workspace .camera-applied__camera{height:20px;font-size:12px;padding:0}
+.alarm-rule--workspace .camera-applied__all{height:auto;min-height:20px;align-items:flex-start}
+.alarm-rule--workspace .camera-applied__card{border-radius:8px;background:#6767761a}
+.alarm-rule--workspace .camera-applied__row.is-last{padding-bottom:24px}
+.alarm-rule--workspace .summary-exceptions__row{align-items:flex-start}
+.alarm-rule--workspace .summary-exceptions__hours{font-size:12px;line-height:20px}
+.workspace-summary-body{padding:16px}
+.workspace-exception-details__head{display:grid;grid-template-columns:232px 232px 1fr;gap:8px;margin:0 16px 8px;font-size:12px;line-height:20px}
+.workspace-exception-details__row{display:grid;grid-template-columns:232px 232px 1fr;gap:8px;padding:16px;background:#6767761a;border-radius:8px;font-size:12px;line-height:20px;min-height:112px}
+.workspace-exception-details__row>div{display:flex;flex-direction:column}
+.workspace-exception-details__row>div:last-child{color:#b7b9c6}
+.workspace-exception-details__row button{padding:0;border:0;background:transparent;color:#fff;text-align:left;font:inherit;cursor:pointer}
+.workspace-exception-details__row button:hover,.workspace-exception-details__row button.is-hot{color:#828aec}
+.workspace-exception-timeline{margin-top:16px;height:94px;border:1px solid #ffffff05;border-radius:8px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/12 - 1px),#ffffff08 calc(100%/12 - 1px),#ffffff08 calc(100%/12))}
+.workspace-exception-timeline__axis{position:relative;height:44px;margin:0 16px;color:#8e90a2;font-size:12px;line-height:20px}
+.workspace-exception-timeline__axis>span{position:absolute;top:10px;padding-left:4px;white-space:nowrap}
+.workspace-exception-timeline__track{position:relative;display:block;width:calc(100% - 32px);height:44px;margin:0 16px;padding:0;border:0;background:transparent;cursor:pointer;text-align:left}
+.workspace-exception-timeline__bar{position:absolute;left:0;right:0;top:8px;height:20px;overflow:hidden;border-radius:4px;background:#67677633}
+.workspace-exception-timeline__bar i{position:absolute;height:20px;background:#676776}
+.workspace-exception-timeline__bar i.is-hot{background:#6b6bb3}
+.workspace-exception-timeline__cursor{position:absolute;top:0;height:56px;width:1px;background:#ffffff26;pointer-events:none}
+.workspace-exception-timeline__cursor>span{position:absolute;left:0;top:-16px;transform:translateX(-50%);padding:0 6px;border-radius:8px;background:#85858d;color:#fff;font-size:12px;white-space:nowrap}
+.workspace-affected-rule{display:grid;grid-template-columns:192px 248px 1fr;gap:16px;padding:16px;border-bottom:1px solid #1d1f27;border-radius:8px;background:#6767761a;font-size:12px;line-height:20px;color:#fffc}
+.workspace-affected-rule strong{display:block;font-size:14px;line-height:18px;color:#fff}
+.workspace-affected-rule small{display:block;font-size:12px;line-height:20px}
+/* Separators belong between rows, never beneath the final row. */
+.workspace-rule-row:last-child,
+.workspace-exception-row:last-child,
+.workspace-assignment:last-child,
+.workspace-affected-rule:last-child{border-bottom:0}
+.exception-list__table>.exception-list__row:last-child{border-bottom:0}
+.event-sheet__grid>.event-type:last-child,
+.event-sheet__grid:not(.is-settled)>.event-type:nth-last-child(2):nth-child(odd){border-bottom:0}
+.workspace-save-scope{font-size:13px;line-height:20px;color:#b8bac9;flex:1}
+.alarm-workspace :focus-visible,.workspace-picker :focus-visible{outline:2px solid #828aec;outline-offset:2px}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+@keyframes workspace-save-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:1700px){.alarm-workspace__content{max-width:1300px}.alarm-rule--workspace .alarm-rule__card{padding-left:max(24px,calc((100% - 1560px)/2));padding-right:max(24px,calc((100% - 1560px)/2))}}
+@media(max-width:1150px){.alarm-workspace__content{width:calc(100% - 96px);transform:none}.alarm-workspace__mark{left:-38px}.workspace-exception-details__head,.workspace-exception-details__row{grid-template-columns:1fr 1fr 1.5fr}.workspace-affected-rule{grid-template-columns:1fr 120px 120px}.alarm-rule--workspace .alarm-rule__applied-item{flex-wrap:wrap}.alarm-rule--workspace .alarm-rule__heading h1{white-space:normal}.alarm-rule--workspace .alarm-rule__heading h1 strong{max-width:50vw}.alarm-rule--workspace .alarm-rule__nav{width:140px}}
+@media(max-width:700px){.alarm-workspace__content{width:calc(100% - 32px);padding-top:64px}.alarm-workspace__header{padding-left:40px}.alarm-workspace__mark{left:0;top:0}.alarm-workspace__intro{align-items:flex-start;padding-left:0;flex-direction:column;gap:16px}.alarm-workspace__intro p{max-width:100%}.alarm-workspace__footer{padding:12px 16px}.workspace-guard__actions{flex-wrap:wrap}.workspace-guard__actions button{min-width:110px}.workspace-picker{padding:12px}.workspace-assignment{grid-template-columns:20px 1fr}.workspace-assignment>span:not(:first-of-type){grid-column:2}.alarm-rule--workspace .alarm-rule__card{padding:60px 16px 16px}.alarm-rule--workspace .alarm-rule__header{padding:0}.alarm-rule--workspace .alarm-rule__review{display:block}.alarm-rule--workspace .alarm-rule__nav{position:relative;width:100%;display:flex;flex-direction:row;overflow:auto;top:0;margin-bottom:16px}.alarm-rule--workspace .alarm-rule__nav button{white-space:nowrap;flex:none}.alarm-rule--workspace .alarm-rule__footer{flex-wrap:wrap;height:auto;min-height:68px}.alarm-rule--workspace .workspace-save-scope{flex-basis:100%;font-size:12px}.alarm-rule--workspace .camera-applied__row{display:block}.alarm-rule--workspace .camera-applied__title{width:100%;margin-bottom:12px}.alarm-rule--workspace .camera-applied__grid{grid-template-columns:1fr 1fr}.workspace-exception-details__head,.workspace-exception-details__row{grid-template-columns:1fr 1fr}.workspace-exception-details__head>span:last-child{display:none}.workspace-exception-details__row>div:last-child{grid-column:1/-1;margin-top:8px}.workspace-affected-rule{grid-template-columns:1fr 90px 90px}.alarm-rule--workspace .alarm-rule__week-row,.alarm-rule--workspace .alarm-rule__week-hours{grid-template-columns:64px 1fr;gap:8px}.alarm-rule--workspace .alarm-rule__week-scale span{font-size:9px}.alarm-rule--workspace .alarm-rule__section-body.is-events:not(.is-empty){padding:12px}.alarm-rule--workspace .alarm-rule__applied-chips{grid-template-columns:1fr}.workspace-exception-timeline__axis>span{font-size:9px;padding-left:0}.alarm-rule--workspace .alarm-rule__heading h1 strong{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.alarm-workspace__footer{animation:none}.workspace-switch>span{transition:none}}
+.alarm-rule.alarm-rule--workspace .alarm-rule__card{gap:0}
+.alarm-rule.alarm-rule--workspace.is-actions .alarm-rule__body{padding-bottom:8px}
+.workspace-exception-editor .alarm-rule__review-main>div:first-child{width:100%}
+.workspace-exception-editor .alarm-rule__name{width:100%}
+.alarm-rule--workspace .alarm-rule__week-hours>span,.alarm-rule--workspace .alarm-rule__week-row>span{width:104px}
+.alarm-rule--workspace .summary-exceptions__row{grid-template-columns:32% 22% 1fr;gap:32px;padding:16px 32px}
+.alarm-rule--workspace .summary-exceptions__dates,.alarm-rule--workspace .summary-exceptions__hours{grid-column:auto;padding-left:0;font-size:12px}
+.alarm-rule--workspace .summary-exceptions__hours>span{line-height:20px}
+@media(max-width:700px){.alarm-rule--workspace .alarm-rule__week-hours>span,.alarm-rule--workspace .alarm-rule__week-row>span{width:64px}.alarm-rule--workspace .summary-exceptions__row{grid-template-columns:1fr;gap:8px;padding:16px}}
+.alarm-rule--workspace .alarm-rule__applied-icon img{width:auto;height:auto;max-width:none}
+.exception-shared__scope{margin:0;padding:8px 32px;color:#b7b9c6;font-size:13px;line-height:20px;background:#24252f}
+/* Updated section: creation is a stable, single column; editing retains anchors. */
+.alarm-rule.alarm-rule--workspace .alarm-rule__card{padding-top:56px}
+.alarm-rule.alarm-rule--workspace.is-creating .alarm-rule__card{max-width:1104px;margin:0 auto;padding:56px 24px 24px}
+.alarm-rule--workspace.is-creating .alarm-rule__header{padding-left:0}
+.alarm-rule--workspace.is-creating .alarm-rule__heading h1>span:first-child{opacity:1}
+.alarm-rule--workspace.is-creating .alarm-rule__review{display:block}
+.alarm-rule--workspace.is-creating .alarm-rule__review-main{gap:8px}
+.alarm-rule--workspace.is-creating .alarm-rule__field-content,
+.alarm-rule--workspace.is-creating #exception-summary-name{padding:16px;border-radius:16px;background:#6767761a}
+/* One summary surface across rule/exception creation and editing. */
+.alarm-rule--workspace .alarm-rule__review-main{gap:8px}
+.alarm-rule.alarm-rule--workspace .alarm-rule__field-content,
+.alarm-rule.alarm-rule--workspace #exception-summary-name{padding:16px;border:1px solid #6767761a;border-radius:16px;background:transparent}
+.alarm-rule.alarm-rule--workspace .alarm-rule__field-content:has(.workspace-name-field:not(.has-value)),
+.alarm-rule.alarm-rule--workspace #exception-summary-name:has(.workspace-name-field:not(.has-value)),
+.alarm-rule.alarm-rule--workspace .alarm-rule__field-content:has(.workspace-name-field:focus-within),
+.alarm-rule.alarm-rule--workspace #exception-summary-name:has(.workspace-name-field:focus-within){background:#6767761a}
+.alarm-rule--workspace .workspace-disclosure{padding:16px;border:1px solid #6767761a;border-radius:16px;background:transparent}
+.alarm-rule--workspace .workspace-disclosure>.alarm-rule__section-body{border-radius:0 0 8px 8px}
+.workspace-name-field{position:relative;width:100%;height:52px;border:1px solid #ffffff1a;border-radius:8px;background:#1d1f27;transition:border-color 140ms ease}
+.workspace-name-field:focus-within{border-color:#ffffff66}
+.workspace-name-field label{position:absolute;left:16px;top:6px;line-height:18px;font-size:12px;color:#fffc;opacity:0;transform:translateY(8px);pointer-events:none;transition:transform 140ms ease,opacity 140ms ease}
+.workspace-name-field input{width:100%;height:100%;border:0;border-radius:inherit;outline:0;padding:4px 16px;background:transparent;color:white;font:400 14px/21px Inter,system-ui,sans-serif;transition:padding 140ms ease;caret-color:#fff}
+.workspace-name-field input::placeholder{color:#ffffff80;opacity:1}
+.workspace-name-field.has-value label{opacity:1;transform:translateY(0)}
+.workspace-name-field.has-value input{padding-top:23px;padding-bottom:5px}
+.workspace-section-mark{display:flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px}
+.workspace-section-mark img,.workspace-add-icon{display:block;max-width:none;flex:none}
+.alarm-rule--workspace .alarm-rule__section-head{gap:12px;padding-left:12px}
+.alarm-rule--workspace .alarm-rule__section-head .workspace-section-mark{flex:0 0 24px;width:24px;height:24px}
+.alarm-rule--workspace .alarm-rule__section-head .workspace-section-mark img{flex:none}
+.alarm-rule--workspace .alarm-rule__section.is-empty{border-radius:16px}
+.alarm-rule--workspace .alarm-rule__section-body.is-empty{background:transparent}
+.alarm-rule--workspace .alarm-rule__section-body.is-empty .alarm-rule__add-shell{border-radius:16px;padding:16px;background:#6767761a}
+.alarm-rule--workspace .alarm-rule__add{height:auto;min-height:58px;gap:8px;padding:8px 16px 8px 8px;border-radius:8px}
+.alarm-rule--workspace .alarm-rule__add-label{width:104px}
+.workspace-exception-editor .alarm-rule__add-label{width:116px}
+.alarm-rule--workspace .alarm-rule__hint{flex:1;min-width:0;color:#ffffffb3}
+.workspace-optional{flex:none;font-size:10px;font-style:italic;line-height:20px;color:#fff9}
+.workspace-disclosure{overflow:visible}
+.workspace-disclosure__header{position:relative;display:flex;align-items:stretch;gap:0;min-height:50px;background:#333540;border-radius:8px}
+.workspace-disclosure.is-expanded .workspace-disclosure__header{border-radius:8px 8px 0 0}
+.workspace-disclosure__toggle{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:50px;padding:12px 0 12px 12px;border:0;border-radius:8px 0 0 8px;background:transparent;color:#fff;text-align:left;cursor:pointer;font:400 14px/20px Inter,system-ui,sans-serif}
+.workspace-disclosure__toggle strong{flex:none;font-size:14px;font-weight:600}
+.workspace-disclosure__toggle .workspace-section-mark{flex:0 0 24px;width:24px;height:24px}
+.workspace-disclosure__summary{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#b7b9c6;font-size:13px}
+.workspace-disclosure__summary:not(:empty):before{content:'·';padding-right:12px;color:#ffffff66}
+.workspace-disclosure.is-expanded .workspace-disclosure__summary{visibility:hidden}
+.workspace-disclosure__badge{display:flex;align-items:center;justify-content:flex-end;flex:none;gap:0;height:26px;padding:1px 2px 1px 8px;border-radius:5.2px;background:#67677666;color:#b7b9c6;transition:background 140ms ease,color 140ms ease}
+.workspace-disclosure__count{font:500 12px/20px Inter,system-ui,sans-serif;letter-spacing:-.4px;white-space:nowrap}
+.workspace-disclosure__chevron{flex:none;display:flex;align-items:center;justify-content:center;width:24px;height:24px;transition:transform 140ms ease}
+.workspace-disclosure__chevron img{display:block;max-width:none;flex:none}
+.workspace-disclosure.is-expanded .workspace-disclosure__chevron{transform:rotate(180deg)}
+.workspace-disclosure__toggle:hover .workspace-disclosure__badge,.workspace-disclosure__toggle:focus-visible .workspace-disclosure__badge{background:#828aec40;color:#828aec}
+.workspace-disclosure__edit{flex:0 0 26px}
+.workspace-disclosure__edit-target{display:flex;align-items:center;justify-content:center;align-self:stretch;flex:0 0 50px;width:50px;min-height:50px;padding:0;border:0;border-radius:0 8px 8px 0;background:transparent;cursor:pointer}
+.workspace-disclosure__edit-target:hover .workspace-disclosure__edit,.workspace-disclosure__edit-target:focus-visible .workspace-disclosure__edit{background:#828aec40}
+.workspace-disclosure__edit-target:hover img,.workspace-disclosure__edit-target:focus-visible img{content:url('/assets/alarm-rules/edit-hover.svg')}
+.workspace-disclosure__toggle:focus-visible,.workspace-disclosure__edit-target:focus-visible{outline:2px solid #828aec;outline-offset:-2px}
+.workspace-disclosure__tooltip{position:fixed;z-index:1000;max-width:calc(100vw - 16px);padding:5px 8px;border:1px solid #494b59;border-radius:5px;background:#161820;color:#fff;font:400 12px/18px Inter,system-ui,sans-serif;white-space:normal;pointer-events:none}
+.workspace-disclosure>[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.workspace-disclosure__chevron{transition:none}}
+.alarm-workspace__intro{padding-bottom:36px}
+.alarm-rule--workspace .workspace-summary-body{padding:24px 16px}
+.alarm-rule--workspace .alarm-rule__section-body.is-events:not(.is-empty){padding-bottom:24px}
+.workspace-exception-timeline{margin-top:16px}
+@media(prefers-reduced-motion:reduce){.workspace-name-field,.workspace-name-field label,.workspace-name-field input{transition:none}}
+@media(max-width:700px){.workspace-exception-editor.alarm-rule--workspace.is-actions .alarm-rule__body{height:calc(100% - 104px)}.workspace-exception-editor .alarm-rule__footer{min-height:104px}}
+
+/* Existing exceptions use the same columns and type hierarchy as the Exceptions tab. */
+.exception-library__head,.exception-library__row{display:grid;grid-template-columns:16px minmax(160px,1fr) minmax(190px,1fr) minmax(135px,1fr) 124px;gap:16px;padding:16px;align-items:start}
+.exception-library__head{padding-top:0;padding-bottom:8px;color:#b9bbc9;font-size:12px;line-height:18px;font-weight:500}
+.exception-library__rows{background:#6767761a;border-radius:8px;overflow:hidden}
+.exception-library__row{min-height:72px;border-bottom:1px solid #1d1f27;color:#fffc;font-size:12px;line-height:20px;cursor:pointer;transition:background 120ms ease}
+.exception-library__row:last-child{border-bottom:0}
+.exception-library__row>strong{font-size:14px;line-height:18px;font-weight:600;color:white;overflow-wrap:anywhere}
+.exception-library__row:hover{background:#ffffff08}
+.exception-library__row.is-selected{background:#828aec12}
+.exception-library__row.is-selected:hover{background:#828aec20}
+.exception-library__row:has(input:focus-visible){outline:2px solid #828aec;outline-offset:-2px}
+.exception-library__row input{appearance:none;display:block;width:16px;height:16px;margin:1px 0 0;border:1px solid #ffffff40;border-radius:3px;background:#1d1f27;cursor:inherit}
+.exception-library__row:hover input{border-color:#828aec}
+.exception-library__row input:checked{border-color:#828aec;background:#6266e6 url('/assets/alarm-rules/cameras/selection-check.svg') center no-repeat}
+.exception-library__row input:focus-visible{outline:none}
+
+.rule-guard__actions .event-sheet__save.is-danger{background:#ff5858;color:#fff}
+
+.workspace-picker__search{position:relative}
+.workspace-picker__search>img{position:absolute;left:16px;top:50%;transform:translateY(-50%);display:block;max-width:none;pointer-events:none}
+
+.alarm-rule--workspace .workspace-no-rules-shell{padding:16px;background:#20212a;border-radius:16px}
+.workspace-no-rules{display:flex;align-items:center;gap:8px;padding:8px 20px 8px 8px;background:#20212a;border:1px solid #262731;border-radius:8px;min-height:58px}
+.workspace-no-rules__mark{display:flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none}
+.workspace-no-rules__title{display:flex;align-items:center;gap:8px;flex:none;color:#ffffff99;font-size:14px;font-weight:500;line-height:20px}
+.workspace-no-rules__title>span{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;font-size:18px;font-weight:400}
+.workspace-no-rules__action{display:flex;align-items:baseline;justify-content:flex-end;gap:6px;flex:1;min-width:0;font-size:14px;line-height:20px;letter-spacing:-.4px}
+.workspace-no-rules__action p{margin:0;color:#ffffffb3}
+.workspace-no-rules__action button{border:0;background:transparent;padding:0;color:#7d81ff;font:500 14px/20px Inter,system-ui,sans-serif;letter-spacing:-.4px;white-space:nowrap;cursor:pointer}
+.workspace-no-rules__action button:hover{text-decoration:underline}
+
+.alarm-workspace__tabs+section>.workspace-empty{margin-top:24px}
+
+/* Let workspace empty states fill the remaining desktop height. */
+.alarm-workspace__content:has(.workspace-empty){min-height:100%;display:flex;flex-direction:column;padding-bottom:104px}
+.alarm-workspace__content:has(.workspace-empty)>.alarm-workspace__header,
+.alarm-workspace__content:has(.workspace-empty)>.alarm-workspace__tabs{flex:none}
+.alarm-workspace__content:has(.workspace-empty)>[role=tabpanel]{display:flex;flex:1;flex-direction:column}
+.alarm-workspace__content .workspace-empty{flex:1;aspect-ratio:auto;min-height:280px}
+/* Measure the empty state's bottom gap from the viewport, including the action bar. */
+.alarm-workspace__plane:has(.workspace-empty)>.alarm-workspace__footer{position:absolute;bottom:0;left:0;right:0;z-index:2}
+
+.rule-guard__body strong{font-weight:600;color:#fff;overflow-wrap:anywhere}
+
+.workspace-toasts{position:fixed;bottom:24px;right:24px;z-index:150;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:calc(100vw - 48px)}
+.workspace-toast>span[role=status]{min-width:0;overflow-wrap:anywhere}
+.workspace-toast>button{flex:none;border:0;background:transparent;padding:4px;color:#a4aaff;font:600 14px/20px Inter,system-ui,sans-serif;cursor:pointer}
+.workspace-toast>button:hover{text-decoration:underline}
+.workspace-toast>button:focus-visible{outline:2px solid #a4aaff;outline-offset:3px;border-radius:2px}
+.workspace-toast__progress{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff14}
+.workspace-toast__progress>span{display:block;height:100%;background:#828aec;transform-origin:left;animation:workspace-toast-countdown 8s linear forwards}
+@keyframes workspace-toast-countdown{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+@media(min-width:701px){
+  .alarm-rule--workspace .alarm-rule__applied-chips>.alarm-rule__person:only-child{grid-column:3}
+  .alarm-rule--workspace .alarm-rule__applied-chips>.alarm-rule__person:first-child:nth-last-child(2){grid-column:2}
+}
+
+.alarm-rule--workspace.is-editing #alarm-section-name.is-current,
+.alarm-rule--workspace.is-editing #exception-summary-name.is-current{outline:1px solid #ffffff66;outline-offset:-1px}
+.alarm-rule--workspace.is-editing .alarm-rule__section.is-current{outline:1px solid #ffffff66;outline-offset:-1px}
+
+/* The Alarm Rules asset retains the rotation used in Figma. */
+.workspace-section-mark.is-alarm-rules img{transform:rotate(-10deg)}
+.workspace-section-mark.is-rules-empty img{transform:rotate(-10deg)}
+.workspace-section-mark.is-modal img{filter:brightness(0) invert(1);opacity:1}
+.workspace-section-mark.is-summary img{filter:brightness(0) invert(1);opacity:1}
+
+/* Final rule-scoped Exceptions screens. */
+.exception-manager > .exception-sheet__panel { min-height: min(613px,calc(100dvh - 24px)); }
+.exception-manager > .exception-sheet__panel:has(.exception-layout) { min-height: 0; }
+.exception-manager .exception-sheet__body { padding-bottom: 32px; }
+.exception-manager .exception-sheet__empty { min-height: 480px; background: transparent; }
+.exception-manager .exception-sheet__choices { max-width: 100%; flex-wrap: wrap; justify-content: center; }
+.exception-manager .exception-sheet__choices button { display: inline-flex; flex: none; width: auto; max-width: 100%; height: 36px; align-items: center; justify-content: center; padding: 0 16px; border: 1px solid rgba(98,102,230,.6); border-radius: 8px; color: #7d81ff; font-size: 14px; font-weight: 500; line-height: 20px; letter-spacing: -.4px; }
+.exception-manager .exception-sheet__choices button.is-filled { border: 0; background: #6266e6; color: #fff; }
+.exception-manager .exception-list { padding: 0; gap: 0; overflow: visible; }
+.exception-manager .exception-list__toolbar { padding: 16px 24px; border-bottom: 1px solid #1d1f27; }
+.exception-manager .exception-list__toolbar p { color: #fff; }
+.exception-manager .exception-list__table { padding: 16px 24px 24px; }
+.exception-manager .exception-list__head,.exception-manager .exception-list__cells { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.exception-manager .exception-list__head { padding: 0 100px 16px 16px; filter: none; }
+.exception-manager .exception-list__row { padding: 16px; gap: 24px; }
+.exception-manager .exception-list__recurrence { margin: 0; color: #fffc; font-size: 12px; line-height: 18px; }
+.exception-manager .exception-list__tools button { width: 38px; height: 38px; }
+.exception-manager .exception-library__head,.exception-manager .exception-library__row { grid-template-columns:16px repeat(5,minmax(0,1fr)); gap: 24px; }
+.exception-manager .exception-shared { padding: 0; gap: 0; background: #242530; border-radius: 8px; overflow: hidden; }
+.exception-manager .exception-shared__description { margin: 0; padding: 16px 24px; border-bottom: 1px solid #1d1f27; color: #fff; font-size: 14px; line-height: 20px; }
+.exception-manager .exception-library { padding: 16px 24px 24px; }
+.exception-manager .exception-shared__scope { display: flex; align-items: center; gap: 8px; margin: 16px 20px 0; padding: 8px 12px; border-radius: 3px; background: #4b341f; color: #ff9900; font-size: 13px; line-height: 20px; }
+.exception-manager .exception-shared__scope img { width: 16px; height: 16px; flex: none; filter: brightness(0) saturate(100%) invert(65%) sepia(93%) saturate(2067%) hue-rotate(359deg) brightness(101%) contrast(106%); }
+@media(max-width:760px) {
+ .exception-manager .exception-sheet__body { padding: 20px 16px; }
+ .exception-manager .exception-list__toolbar { flex-wrap: wrap; padding: 16px; }
+ .exception-manager .exception-list__toolbar p { flex-basis: 100%; }
+ .exception-manager .exception-list__toolbar button { width: auto; flex: 1; }
+ .exception-manager .exception-list__table { padding: 16px; overflow-x: auto; }
+ .exception-manager .exception-list__head,.exception-manager .exception-list__row { min-width: 640px; }
+ .exception-manager .exception-library { overflow-x: auto; padding: 16px; }
+ .exception-manager .exception-library__head,.exception-manager .exception-library__row { min-width: 740px; }
+}
+
+.exception-manager .event-sheet__intro { padding: 0; gap: 12px; }
+.exception-manager .event-sheet__heading h2 { font-size: 16px; line-height: 24px; letter-spacing: -.64px; }
+.exception-manager .event-sheet__intro .workspace-section-mark { flex: 0 0 32px; width: 32px; height: 32px; }
+.exception-manager .exception-library__head input { appearance: none; display: block; width: 16px; height: 16px; margin: 1px 0 0; border: 1px solid #ffffff40; border-radius: 3px; background: #1d1f27; cursor: pointer; }
+.exception-manager .exception-library__head input:checked { border-color: #828aec; background: #6266e6 url('/assets/alarm-rules/cameras/selection-check.svg') center no-repeat; }
+.exception-manager .exception-library__head input:indeterminate { border-color: #828aec; background: linear-gradient(#fff,#fff) center / 8px 2px no-repeat #6266e6; }
+.exception-manager .exception-library__head input:focus-visible { outline: 2px solid #828aec; outline-offset: 2px; }
+/* Both grids reserve 84px for tools plus the same gap and row inset. */
+.exception-manager .exception-list__head { padding-right: 124px; }
+
+/* Affected-rule selection shares the existing-exceptions sheet structure. */
+.workspace-rule-picker { position:fixed; overflow:hidden; padding:0; align-items:stretch; justify-content:flex-end; z-index:60; }
+.workspace-rule-picker .workspace-picker__panel { width:100%; max-width:none; max-height:calc(100% - 24px); border:0; border-top:1px solid #3b3b44; border-radius:16px 16px 0 0; box-shadow:none; }
+.workspace-rule-picker .event-sheet__header { padding:20px; border-bottom:0; background:#292a34; }
+.workspace-rule-picker .event-sheet__header h2 { margin:0; font-size:16px; line-height:24px; }
+.workspace-rule-picker .workspace-picker__body { padding:32px 48px; }
+.workspace-rule-picker .workspace-picker__body > p { margin:16px 0 24px; font-size:14px; }
+.workspace-rule-picker__table { overflow:auto; flex:none; }
+.workspace-rule-picker__table .exception-library__head,
+.workspace-rule-picker__table .exception-library__row { grid-template-columns:16px minmax(200px,2fr) repeat(3,minmax(120px,1fr)); min-width:720px; gap:24px; }
+.workspace-rule-picker__table .exception-library__head input { width:16px; height:16px; margin:1px 0 0; accent-color:#6266e6; }
+.workspace-rule-picker__table .is-locked { opacity:.5; cursor:default; }
+@media(max-width:700px) { .workspace-rule-picker .workspace-picker__body { padding:24px 20px; } }
+
+/* Reveal pending edit actions without changing the reserved content height. */
+.alarm-rule--workspace.is-editing:not(.workspace-exception-editor) .alarm-rule__plane { overflow:clip; }
+.alarm-rule--workspace.is-editing:not(.workspace-exception-editor) .alarm-rule__footer {
+  animation:rule-edit-actions-enter 480ms cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes rule-edit-actions-enter {
+  from { transform:translateY(100%); opacity:0; }
+  to { transform:translateY(0); opacity:1; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .alarm-rule--workspace.is-editing:not(.workspace-exception-editor) .alarm-rule__footer { animation:none; }
+}
+
+.workspace-unsaved .workspace-guard__copy p { line-height:24px; }
+.workspace-unsaved .workspace-guard__actions .is-primary { flex:1; }
+.workspace-unsaved .workspace-guard__actions .is-danger { color:#ff8585; }
+.alarm-rule__nav button:has(.alarm-rule__nav-error) { position:relative; padding-right:24px; }
+.alarm-rule__nav-error { position:absolute; right:8px; top:14px; width:8px; height:8px; border-radius:50%; background:#ff5858; }
+.alarm-rule--workspace .alarm-rule__section.has-error { border-radius:16px; outline:1px solid #ff5858; outline-offset:-1px; box-shadow:none; }
+.alarm-rule--workspace .alarm-rule__section.has-error .alarm-rule__hint { color:#ff8585; }
+.alarm-rule--workspace .alarm-rule__field-content > .alarm-rule__field-error { margin:8px 0 0; color:#ff8585; font-size:14px; line-height:20px; }
+.workspace-unsaved .workspace-guard__backdrop { background:rgba(0,0,0,.55); }
+
+.alarm-rule.alarm-rule--workspace #alarm-section-name:has(input[aria-invalid=true]),
+.alarm-rule.alarm-rule--workspace #exception-summary-name:has(input[aria-invalid=true]) {
+  border-color:#ff5858;
+  outline:none;
+  box-shadow:none;
+}
+
+.workspace-add-icon {
+  width:16px;
+  height:16px;
+  background-color:currentColor;
+  mask:url('/assets/alarm-rules/workspace/add.svg') center / contain no-repeat;
+  -webkit-mask:url('/assets/alarm-rules/workspace/add.svg') center / contain no-repeat;
+}
+
+/* Event support is informational. Assigned cameras remain selectable. */
+.camera-support__count{flex:none;align-self:flex-start;display:inline-flex;align-items:center;min-height:20px;padding:0;border:0;background:transparent;color:#b7b9c6b3;font:400 12px/20px Inter,system-ui,sans-serif;white-space:nowrap;cursor:help}
+.camera-support__count:hover,.camera-support__count:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.camera-support__count:focus-visible{outline:1px solid #aaa7ff;outline-offset:2px;border-radius:2px}
+.camera-support__tooltip{display:flex;flex-direction:column;align-items:flex-start;width:260px;max-width:calc(100vw - 34px);padding:4px;white-space:normal}
+.camera-support__tooltip strong{font-weight:600;color:#fff;margin-bottom:4px}
+.camera-support__tooltip b{font-weight:500;color:#b7b9c6;margin-top:8px}
+.camera-support__tooltip em{font-style:normal;margin-top:8px;color:#b7b9c6}
+.camera-support__header-note{flex:none;color:#b7b9c6;font:400 12px/20px Inter,system-ui,sans-serif;white-space:nowrap;margin-left:auto}
+.alarm-rule--workspace .camera-applied__title{width:294px}
+.alarm-rule--workspace .camera-applied__content{display:flex;flex:1;min-width:0;flex-direction:column;align-items:stretch;gap:24px}
+.alarm-rule--workspace .camera-applied__content .camera-applied__grid{display:grid;flex:none;grid-template-columns:repeat(2,minmax(0,210px));gap:8px 24px;align-items:start}
+.alarm-rule--workspace .camera-applied__camera{display:flex;height:20px;min-width:0;padding:0;align-items:flex-start;gap:8px;font-size:14px;line-height:20px}
+.alarm-rule--workspace .camera-applied__camera>img{margin-top:2px}
+.camera-applied__limited{display:flex;flex-direction:column;gap:8px}
+.camera-applied__limited-label{display:flex;align-items:center;gap:8px;min-height:20px;color:#fffc;font:400 14px/20px Inter,system-ui,sans-serif}
+.camera-applied__limited-label img{flex:none;margin:0 1px}
+.camera-applied__content .camera-applied__more{align-self:flex-start}
+.camera-transfer .camera-sheet__row{color:#fffc}
+.camera-transfer .camera-sheet__row[aria-disabled=true]{color:#ffffff60;cursor:default}
+.camera-transfer .camera-sheet__row[role=button]:focus-visible{outline:2px solid #aaa7ff;outline-offset:-2px}
+.camera-transfer .camera-sheet__row-copy{overflow:hidden}
+.camera-transfer .camera-support__count{align-self:center;line-height:16px}
+.camera-transfer__group-title{display:flex;align-items:center;gap:8px;grid-column:1/-1;min-height:44px;padding:8px;color:#fff;font:500 13px/16px Inter,system-ui,sans-serif;border-top:1px solid #ffffff14;margin-top:12px}
+.camera-transfer__group-title:first-of-type{border-top:0;margin-top:0}
+.camera-transfer__group-title img{flex:none}
+.camera-transfer__group-title small{font:inherit;color:#fff9}
+.camera-transfer__limited-group{border-top:1px solid #ffffff14;margin-top:12px;padding-top:16px}
+.camera-transfer__support-header{gap:8px}
+.camera-transfer__support-tabs{display:flex;align-items:center;min-width:0;border:1px solid #ffffff0a;border-radius:4px;margin-left:8px;overflow:hidden}
+.camera-transfer__support-tabs>button{display:block;border:0;background:transparent;color:#fff9;padding:4px 8px;white-space:nowrap;font:400 12px/16px Inter,system-ui,sans-serif;cursor:pointer}
+.camera-transfer__support-tabs>button[aria-pressed=true]{background:#ffffff14;color:#fff}
+.camera-transfer__support-tabs>button:focus-visible{outline:1px solid #aaa7ff;outline-offset:-1px}
+.camera-transfer__support-header>.camera-transfer__collapse-button{flex:none;margin-left:auto;width:24px;padding:0}
+.event-type__selected-label{display:block;color:#b7b9c6;font:400 12px/18px Inter,system-ui,sans-serif;margin-top:4px}
+.camera-support-notice{position:fixed;z-index:100;padding:24px}
+.camera-support-notice__panel{position:relative;display:flex;flex-direction:column;width:min(740px,100%);max-height:calc(100dvh - 48px);border:1px solid #3b3b44;border-radius:16px;background:#24252f;color:#f4f4f7;overflow:hidden;box-shadow:0 16px 60px #0006}
+.camera-support-notice__panel>header{position:relative;flex:none;padding:24px 48px 32px 24px;background:linear-gradient(110deg,#24252f,#20212a)}
+.camera-support-notice__panel h2{display:flex;align-items:center;gap:12px;margin:0;font:600 18px/26px Inter,system-ui,sans-serif}
+.camera-support-notice__panel h2 img{flex:none}
+.camera-support-notice__panel>header>.event-sheet__close{position:absolute;right:16px;top:16px;width:26px;height:26px;border-radius:5px}
+.camera-support-notice__panel p{margin:12px 0 0;font:400 13px/20px Inter,system-ui,sans-serif}
+.camera-support-notice__panel p strong{font-weight:600}
+.camera-support-notice__body{min-height:0;overflow:auto;padding:16px 16px 0;scrollbar-width:thin;overscroll-behavior:contain}
+.camera-support-notice__panel>footer{flex:none;display:flex;padding:32px 16px 16px}
+.camera-support-notice__got-it{width:100%;height:36px;border:0;border-radius:8px;background:#6266e6;color:#fff;font:500 14px/20px Inter,system-ui,sans-serif;cursor:pointer}
+.camera-support-notice .camera-applied__row{align-items:flex-start;padding:16px;gap:24px}
+.camera-support-notice .camera-applied__title{width:170px;align-items:flex-start;gap:12px}
+.camera-support-notice .camera-applied__title p{white-space:normal;font-size:14px}
+.camera-support-notice .camera-applied__title p>span{display:block}
+.camera-support-notice .camera-applied__card{border-radius:8px;background:#6767761a}
+.camera-support-notice .camera-applied__content{flex:1;min-width:0}
+.camera-support-notice .camera-applied__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.camera-support-notice .camera-applied__camera{height:20px;padding:0;font-size:13px;align-items:flex-start}
+.camera-support-notice .camera-applied__camera>img{margin-top:2px}
+@media(max-width:1100px){.camera-transfer__support-tabs{margin-left:0}.camera-transfer__support-tabs>button{padding:4px;font-size:11px}}
+@media(max-width:700px){.alarm-rule--workspace .camera-applied__title{width:100%}.camera-support__header-note{white-space:normal;text-align:right}.camera-support-notice{padding:12px}.camera-support-notice__panel{max-height:calc(100dvh - 24px)}.camera-support-notice .camera-applied__row{display:block}.camera-support-notice .camera-applied__title{width:100%;margin-bottom:12px}.camera-support-notice .camera-applied__grid{grid-template-columns:1fr}.camera-support-notice__panel h2{font-size:16px}}
+.camera-support-notice__got-it{display:flex;align-items:center;justify-content:center;text-align:center}
+.event-type__add>span{display:flex;align-items:center;justify-content:center;width:24px;height:24px;color:#aaa7ff;font:400 20px/24px Inter,system-ui,sans-serif}
+
+.camera-transfer__support-hint{margin:0 0 8px;padding:8px;color:#b7b9c6;font:400 12px/18px Inter,system-ui,sans-serif}

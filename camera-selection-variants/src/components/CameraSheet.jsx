@@ -430,7 +430,7 @@ export default function CameraSheet({ initialIds = [], eventTypeIds = [], onClos
           <div className="event-sheet__intro">
             <span className="event-sheet__mark" aria-hidden="true">
               <span className="event-sheet__mark-spin">
-                <img src="/assets/alarm-rules/events/mark.svg" alt="" />
+                <img src="/assets/alarm-rules/header-placeholder.svg" alt="" />
               </span>
             </span>
             <div className="event-sheet__heading">

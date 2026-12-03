@@ -57,6 +57,8 @@ export const CAMERAS = Array.from({ length: CATALOG_SIZE }, (_, index) => {
     model,
     groupId: GROUPS[index % GROUPS.length],
     order: index,
+    // Stable mock modification dates for the demo sorting controls.
+    modifiedAt: new Date(Date.UTC(2026, 10, 1 + (index * 7) % 25, index % 24)).toISOString(),
     unsupported: LIMITS[model] ?? [],
     // North Campus includes eight offline examples even before event types are chosen.
     offline: (index + 1) % 80 === 8 || [23, 47, 71].includes(index + 1),

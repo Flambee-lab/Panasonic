@@ -1937,13 +1937,7 @@ input {
   line-height: 20px;
 }
 
-.schedule-sheet__day em {
-  color: #e2b15a;
-  font-size: 11px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: 14px;
-}
+
 
 .schedule-sheet__track {
   height: 62px;

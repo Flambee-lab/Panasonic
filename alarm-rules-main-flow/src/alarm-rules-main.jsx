@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import AlarmRulesAccess from "./components/AlarmRulesAccess";
 import "./styles/new-alarm-rule.css";
 import "./styles/live-events.css";
+import "../../shared/styles/alarm-sheet-layout.css";
 
 const rootEl = document.getElementById("alarm-rules-root");
 

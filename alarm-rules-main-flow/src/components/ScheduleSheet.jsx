@@ -1,3 +1,9 @@
+import { WorkspaceSectionMark } from "./WorkspaceNameField";
+import { scheduleTimelineBounds, TIMELINE_INSET } from "../../../shared/utils/schedule-timeline";
+import { snapScheduleRange, snapScheduleMinute } from "../../../shared/utils/snap-schedule-range";
+import { applyWeeklyTimeRange } from "../../../shared/utils/apply-weekly-time-range";
+import { timeRangeDuration } from "../../../shared/utils/time-range-duration";
+import ScheduleEmptyOutline from "../../../shared/components/ScheduleEmptyOutline";
 import { useReviewState, useReviewScope } from "../hooks/useReviewSession";
 import { useEffect, useId, useRef, useState } from "react";
 import RuleGuard from "./RuleGuard";
@@ -45,9 +51,7 @@ function clock(minutes) {
 }
 
 function spanLabel(start, end) {
-  const hours = (end - start) / 60;
-  const amount = Number.isInteger(hours) ? String(hours) : String(Math.round(hours * 10) / 10);
-  return `${clock(start)} → ${clock(end)} (${amount}hs)`;
+  return `${clock(start)} → ${clock(end)} (${timeRangeDuration(start, end)})`;
 }
 
 function piecesOf(ranges) {
@@ -68,15 +72,19 @@ function pieceAt(ranges, minutes) {
 }
 
 function minutesFrom(event) {
-  const rect = event.currentTarget.getBoundingClientRect();
+  const rect = scheduleTimelineBounds(event.currentTarget);
   const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
   return Math.min(DAY, Math.max(0, Math.round(ratio * DAY)));
 }
 
-function placeSpan(start, end, day) {
+function placeSpan(start, end, day, inset = 0) {
   const left = Math.max(0, (start / day) * 100);
   const right = Math.min(100, (end / day) * 100);
-  return { left: `${left}%`, width: `${Math.max(0, right - left)}%` };
+  const width = Math.max(0, right - left);
+  return inset ? {
+    left: `calc(${left}% + ${inset * (1 - 2 * start / day)}px)`,
+    width: `calc(${width}% - ${2 * inset * width / 100}px)`,
+  } : { left: `${left}%`, width: `${width}%` };
 }
 
 function pointedMinutes(ratio) {
@@ -86,24 +94,6 @@ function pointedMinutes(ratio) {
 function withoutRange(list, original) {
   if (!original) return list ?? [];
   return (list ?? []).filter((item) => item.start !== original.start || item.end !== original.end);
-}
-
-function withRange(list, range) {
-  const next = [];
-  (list ?? []).forEach((item) => {
-    if (item.end <= range.start || item.start >= range.end) {
-      next.push({ start: item.start, end: item.end });
-      return;
-    }
-    if (item.start < range.start) next.push({ start: item.start, end: range.start });
-    if (item.end > range.end) next.push({ start: range.end, end: item.end });
-  });
-  next.push({ start: range.start, end: range.end, fresh: false });
-  return next;
-}
-
-function overlaps(list, range) {
-  return (list ?? []).some((item) => item.end > range.start && item.start < range.end);
 }
 
 function shiftWeek(week, delta) {
@@ -124,14 +114,6 @@ function shiftWeek(week, delta) {
   return shifted;
 }
 
-function lostDays(before, after) {
-  return WEEK_DAYS.filter((day) => {
-    const previous = before[day] ?? [];
-    const next = after[day] ?? [];
-    return previous.some((range) => !next.some((item) => item.start === range.start && item.end === range.end)) && next.length > 0;
-  });
-}
-
 function asWeekly(ranges) {
   const hasDay = WEEK_DAYS.some((day) => ranges?.[day]?.length);
   if (hasDay || !ranges?.Everyday?.length) return ranges ?? {};
@@ -145,7 +127,6 @@ export default function ScheduleSheet({ onClose, onSave, initialRanges = {}, ini
   const [zoneOpen, setZoneOpen] = useReviewState("ScheduleSheet:zoneOpen", false);
   const [rangesByRow, setRangesByRow] = useReviewState("ScheduleSheet:rangesByRow", () => asWeekly(initialRanges));
   const [notice, setNotice] = useState("");
-  const [replaced, setReplaced] = useReviewState("ScheduleSheet:replaced", {});
   const [clearDay, setClearDay] = useReviewState("ScheduleSheet:clearDay", null);
   const [emptySave, setEmptySave] = useReviewState("ScheduleSheet:emptySave", false);
   const [barHover, setBarHover] = useState(null);
@@ -159,14 +140,40 @@ export default function ScheduleSheet({ onClose, onSave, initialRanges = {}, ini
   const [cursor, setCursor] = useState(null);
   const [drag, setDrag] = useState(null);
   const [recentRange, setRecentRange] = useState(null);
-  const [overwrite, setOverwrite] = useReviewState("ScheduleSheet:overwrite", null);
   const dragRef = useRef(null);
+  const hoverRef = useRef(null);
+
+  useEffect(() => {
+    const updateHoverMode = (event) => {
+      if (event.key !== "Shift" || dragRef.current || !hoverRef.current) return;
+      const { track, container, clientX } = hoverRef.current;
+      if (!track.isConnected) return;
+      const rect = scheduleTimelineBounds(track);
+      const minutes = snapScheduleMinute((clientX - rect.left) / rect.width * DAY, event.type === "keydown" ? 1 : 5);
+      setCursor({ left: rect.left + minutes / DAY * rect.width - container.getBoundingClientRect().left, label: clock(minutes) });
+    };
+    window.addEventListener("keydown", updateHoverMode);
+    window.addEventListener("keyup", updateHoverMode);
+    return () => {
+      window.removeEventListener("keydown", updateHoverMode);
+      window.removeEventListener("keyup", updateHoverMode);
+    };
+  }, []);
+
+  useEffect(() => () => {
+    const active = dragRef.current;
+    dragRef.current = null;
+    active?.cleanup?.();
+    if (active?.element.hasPointerCapture(active.pointerId)) {
+      active.element.releasePointerCapture(active.pointerId);
+    }
+  }, []);
 
   useEffect(() => {
     const onKey = (event) => {
       if (event.key !== "Escape") return;
-      if (overwrite) setOverwrite(null);
-      else if (clearDay) setClearDay(null);
+      if (dragRef.current) { cancelDrag(); return; }
+      if (clearDay) setClearDay(null);
       else if (emptySave) setEmptySave(false);
       else if (editor) setEditor(null);
       else if (copyFor) setCopyFor(null);
@@ -175,7 +182,7 @@ export default function ScheduleSheet({ onClose, onSave, initialRanges = {}, ini
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [editor, overwrite, clearDay, emptySave, copyFor, zoneOpen, onClose]);
+  }, [editor, clearDay, emptySave, copyFor, zoneOpen, onClose]);
 
   useEffect(() => {
     if (!recentRange) return;
@@ -187,9 +194,7 @@ export default function ScheduleSheet({ onClose, onSave, initialRanges = {}, ini
 
   const commit = (recipe, note) => {
     const next = recipe(rangesByRow);
-    const days = lostDays(rangesByRow, next);
-    setNotice(note ?? (days.length ? `${days.join(", ")}: the new range replaced the hours it covered.` : ""));
-    setReplaced(note ? {} : Object.fromEntries(days.map((day) => [day, true])));
+    setNotice(note ?? "");
     setRangesByRow(next);
   };
 
@@ -207,7 +212,7 @@ export default function ScheduleSheet({ onClose, onSave, initialRanges = {}, ini
     );
   };
 
-  const openEditor = (row, ranges, minutes) => {
+  const openEditor = (row, ranges, minutes, exact = false) => {
     setRecentRange(null);
     setCursor(null);
     minutes = Math.min(DAY - 1, Math.max(0, minutes));
@@ -218,8 +223,11 @@ export default function ScheduleSheet({ onClose, onSave, initialRanges = {}, ini
     if (!original) {
       const host = piece?.kind === "gap" ? piece : { kind: "gap", start: 0, end: DAY };
       if (host.kind !== "gap" || host.end - host.start < 1) return;
-      start = Math.max(host.start, Math.min(Math.floor(minutes / 60) * 60, host.end - 1));
-      end = Math.min(host.end, start + 60);
+      // A highlighted gap represents the whole available interval.
+      start = piece?.kind === "gap"
+        ? host.start
+        : Math.max(host.start, Math.min(snapScheduleMinute(minutes, exact ? 1 : 5), host.end - 1));
+      end = piece?.kind === "gap" ? host.end : start + 60;
       if (end <= start) return;
     }
     const activeDay = WEEK_DAYS.includes(row) ? row : "Monday";
@@ -228,27 +236,14 @@ export default function ScheduleSheet({ onClose, onSave, initialRanges = {}, ini
       original,
       start,
       end,
-      days: Object.fromEntries(WEEK_DAYS.map((day) => [day, day === activeDay])),
+      days: Object.fromEntries(WEEK_DAYS.map((day) => [day, original
+        ? (rangesByRow[day] ?? []).some((range) => range.start === original.start && range.end === original.end)
+        : day === activeDay])),
     });
   };
 
   const applyEditor = ({ start, end, days }) => {
     if (!editor || end <= start) return;
-    if (editor.fromDrag) {
-      writeEditor({ start, end, days });
-      return;
-    }
-    const range = { start, end };
-    const chosen = WEEK_DAYS.filter((day) => days[day]);
-    const targets = chosen;
-    if (!targets.length) return;
-    const hit = targets.some((day) =>
-      overlaps(withoutRange(rangesByRow[day], editor.original), range),
-    );
-    if (hit) {
-      setOverwrite({ start, end, days });
-      return;
-    }
     writeEditor({ start, end, days });
   };
 
@@ -256,14 +251,8 @@ export default function ScheduleSheet({ onClose, onSave, initialRanges = {}, ini
     if (!editor || end <= start) return;
     const targets = WEEK_DAYS.filter((day) => days[day]);
     if (!targets.length) return;
-    commit((current) => {
-      const next = { ...current };
-      targets.forEach((day) => {
-        next[day] = withRange(withoutRange(next[day], editor.original), { start, end });
-      });
-      return next;
-    });
-    setRecentRange({ start, end, days: targets });
+    commit((current) => applyWeeklyTimeRange(current, targets, { start, end }, editor.original), "");
+    setRecentRange({ start, end: Math.min(end, DAY), days: targets });
     setEditor(null);
   };
 
@@ -285,14 +274,20 @@ export default function ScheduleSheet({ onClose, onSave, initialRanges = {}, ini
     const ranges = event.currentTarget.closest(".schedule-sheet__ranges");
     const track = ranges?.querySelector(".schedule-sheet__track");
     if (!track) return;
-    const trackRect = track.getBoundingClientRect();
+    const trackRect = scheduleTimelineBounds(track);
+    const hitRect = track.getBoundingClientRect();
     const dragging = Boolean(dragRef.current);
     if (!dragging && !event.target.closest(".schedule-sheet__bar")) setBarHover(null);
-    if (!dragging && (event.clientX < trackRect.left || event.clientX > trackRect.right)) {
+    if (!dragging && (event.clientX < hitRect.left || event.clientX > hitRect.right)) {
       setCursor(null);
+      hoverRef.current = null;
       return;
     }
-    const x = Math.min(trackRect.right, Math.max(trackRect.left, event.clientX));
+    const active = dragRef.current;
+    const snapped = active?.moved ? snapScheduleRange(active.anchor, active.current, active.shift ? 1 : 5) : null;
+    const minute = snapped?.head ?? snapScheduleMinute((event.clientX - trackRect.left) / trackRect.width * DAY, event.shiftKey ? 1 : 5);
+    const x = trackRect.left + (minute / DAY) * trackRect.width;
+    hoverRef.current = { track, container: ranges, clientX: event.clientX };
     const ratio = trackRect.width ? (x - trackRect.left) / trackRect.width : 0;
     const rangesRect = ranges.getBoundingClientRect();
     setCursor({
@@ -301,8 +296,29 @@ export default function ScheduleSheet({ onClose, onSave, initialRanges = {}, ini
     });
   };
 
+  const cancelDrag = () => {
+    const active = dragRef.current;
+    if (!active) return;
+    dragRef.current = null;
+    active.cleanup?.();
+    setDrag(null);
+    setBarHover(null);
+    setCursor(null);
+    if (active.element.hasPointerCapture(active.pointerId)) {
+      active.element.releasePointerCapture(active.pointerId);
+    }
+  };
+
+  const updateDragPreview = (active) => {
+    const { start, end, head } = snapScheduleRange(active.anchor, active.current, active.shift ? 1 : 5);
+    setDrag({ row: active.row, anchor: start, current: end });
+    const track = scheduleTimelineBounds(active.element);
+    const container = active.element.closest(".schedule-sheet__ranges").getBoundingClientRect();
+    setCursor({ left: track.left - container.left + (head / DAY) * track.width, label: clock(head) });
+  };
+
   const beginDrag = (event, row) => {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || dragRef.current || editor) return;
     setRecentRange(null);
     event.preventDefault();
     const minutes = minutesFrom(event);
@@ -315,7 +331,39 @@ export default function ScheduleSheet({ onClose, onSave, initialRanges = {}, ini
       current: minutes,
       originX: event.clientX,
       moved: false,
+      shift: event.shiftKey,
       pointerId: event.pointerId,
+      element: event.currentTarget,
+      ranges: rangesByRow[row] ?? [],
+    };
+    // Finish even if pointer capture is interrupted or release lands elsewhere.
+    const onRelease = (nativeEvent) => endDrag(nativeEvent);
+    const onMove = (nativeEvent) => {
+      if (nativeEvent.pointerId === dragRef.current?.pointerId && !(nativeEvent.buttons & 1)) {
+        endDrag(nativeEvent);
+      }
+    };
+    const onCancel = (nativeEvent) => {
+      if (nativeEvent.pointerId === dragRef.current?.pointerId) cancelDrag();
+    };
+    const onModifier = (keyEvent) => {
+      if (keyEvent.key !== "Shift" || !dragRef.current) return;
+      dragRef.current.shift = keyEvent.type === "keydown";
+      if (dragRef.current.moved) updateDragPreview(dragRef.current);
+    };
+    window.addEventListener("keydown", onModifier);
+    window.addEventListener("keyup", onModifier);
+    window.addEventListener("pointerup", onRelease, true);
+    window.addEventListener("pointermove", onMove, true);
+    window.addEventListener("pointercancel", onCancel, true);
+    window.addEventListener("blur", cancelDrag);
+    dragRef.current.cleanup = () => {
+      window.removeEventListener("keydown", onModifier);
+      window.removeEventListener("keyup", onModifier);
+      window.removeEventListener("pointerup", onRelease, true);
+      window.removeEventListener("pointermove", onMove, true);
+      window.removeEventListener("pointercancel", onCancel, true);
+      window.removeEventListener("blur", cancelDrag);
     };
     event.currentTarget.setPointerCapture(event.pointerId);
     trackCursor(event);
@@ -324,45 +372,42 @@ export default function ScheduleSheet({ onClose, onSave, initialRanges = {}, ini
   const moveDrag = (event) => {
     const active = dragRef.current;
     if (!active || event.pointerId !== active.pointerId) return;
-    const minutes = minutesFrom(event);
+    if (!(event.buttons & 1)) {
+      endDrag(event);
+      return;
+    }
+    const minutes = minutesFrom({ currentTarget: active.element, clientX: event.clientX });
     if (Math.abs(event.clientX - active.originX) >= 8) active.moved = true;
     active.current = minutes;
-    if (active.moved) setDrag({ row: active.row, anchor: active.anchor, current: minutes });
+    active.shift = event.shiftKey;
+    if (active.moved) updateDragPreview(active);
   };
 
-  const endDrag = (event, row, ranges) => {
+  const endDrag = (event) => {
     const active = dragRef.current;
     if (!active || event.pointerId !== active.pointerId) return;
+    active.current = minutesFrom({ currentTarget: active.element, clientX: event.clientX });
+    active.shift = event.shiftKey;
+    active.moved ||= Math.abs(event.clientX - active.originX) >= 8;
+    const { row, ranges } = active;
     dragRef.current = null;
+    active.cleanup?.();
     setDrag(null);
     setBarHover(null);
     setCursor(null);
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    if (active.element.hasPointerCapture(event.pointerId)) active.element.releasePointerCapture(event.pointerId);
     if (!active.moved) {
-      openEditor(row, ranges, minutesFrom(event));
+      openEditor(row, ranges, active.current, active.shift);
       return;
     }
-    let start = Math.round(Math.min(active.anchor, active.current));
-    let end = Math.round(Math.max(active.anchor, active.current));
-    if (end <= start) end = Math.min(DAY, start + 1);
-    if (start >= DAY || end <= start) return;
-    setEditor({
-      row,
-      original: null,
-      fromDrag: true,
-      start,
-      end,
-      days: Object.fromEntries(WEEK_DAYS.map((day) => [day, day === row])),
-    });
+    const { start, end } = snapScheduleRange(active.anchor, active.current, active.shift ? 1 : 5);
+    commit((current) => applyWeeklyTimeRange(current, [row], { start, end }), "");
+    setRecentRange({ start, end, days: [row] });
   };
 
   const cursorLabel = drag
     ? `${clock(Math.min(drag.anchor, drag.current))}–${clock(Math.max(drag.anchor, drag.current))}`
-    : barHover?.kind === "range"
-      ? spanLabel(barHover.start, barHover.end)
-      : barHover
-        ? `Drag to select hours · ${cursor?.label ?? clock(barHover.minutes ?? 0)}`
-        : cursor?.label;
+    : cursor?.label;
 
   return (
     <div className={leaving ? "schedule-sheet is-leaving" : "schedule-sheet"} role="presentation">
@@ -370,11 +415,7 @@ export default function ScheduleSheet({ onClose, onSave, initialRanges = {}, ini
       <section className="schedule-sheet__panel" role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <header className="schedule-sheet__header">
           <div className="schedule-sheet__intro">
-            <span className="event-sheet__mark" aria-hidden="true">
-              <span className="event-sheet__mark-spin">
-                <img src="/assets/alarm-rules/events/mark.svg" alt="" />
-              </span>
-            </span>
+            <WorkspaceSectionMark summary kind="schedules" tone="modal"/>
             <div className="schedule-sheet__heading">
               <h2 id={titleId}>Schedule dates and time</h2>
             </div>
@@ -391,8 +432,7 @@ export default function ScheduleSheet({ onClose, onSave, initialRanges = {}, ini
           <div className="schedule-sheet__card">
             <div className="schedule-sheet__summary">
               <div className="schedule-sheet__description">
-                <img src="/assets/alarm-rules/schedule/info.svg" alt="" />
-                <p><span className="schedule-sheet__hours-emphasis">Event alarms will appear only during these hours</span>, unless an exception applies.</p>
+                <p>Event alarms will appear only during the added timeranges, unless an exception applies.</p>
               </div>
             <div className="schedule-sheet__zone">
               <button
@@ -431,6 +471,7 @@ export default function ScheduleSheet({ onClose, onSave, initialRanges = {}, ini
               onPointerMove={trackCursor}
               onPointerLeave={() => {
                 if (dragRef.current) return;
+                hoverRef.current = null;
                 setCursor(null);
                 setBarHover(null);
               }}
@@ -446,27 +487,33 @@ export default function ScheduleSheet({ onClose, onSave, initialRanges = {}, ini
               <div className="schedule-sheet__hours" aria-hidden="true">
                 <span className="schedule-sheet__hours-gap" />
                 <div className="schedule-sheet__hours-track">
+                  <div className="schedule-sheet__hours-scale">
                   {HOURS.map((hour, index) => (
-                    <span key={hour} style={{ left: `${((index + 0.5) / HOURS.length) * 100}%` }}>
-                      {hour}
+                    <span key={hour} style={{ left: `${(index / HOURS.length) * 100}%` }}>
+                      {hour.replace(":00", "")}
                     </span>
                   ))}
+                  </div>
                 </div>
                 <span className="schedule-sheet__hours-actions" />
               </div>
 
               {rows.map((row) => {
                 const ranges = rangesByRow[row] ?? [];
-                const hot = editor?.row === row
+                const previewing = drag?.row === row;
+                const hot = previewing ? null : editor?.row === row
                   ? (editor.original ? { kind: "range", ...editor.original } : { kind: "empty", ...pieceAt(ranges, editor.start) })
                   : (barHover?.row === row ? barHover : null);
                 return (
                 <div className="schedule-sheet__row" key={row}>
                   <span className="schedule-sheet__day">
                     {row}
-                    {replaced[row] ? <em>Replaced</em> : null}
                   </span>
                   <div className="schedule-sheet__track">
+                    <div className="schedule-sheet__guides" aria-hidden="true">
+                      {HOURS.map((hour, index) => <span key={hour} style={{ left: `${(index / HOURS.length) * 100}%` }} />)}
+                      <span style={{ left: "100%" }} />
+                    </div>
                     <div
                       className="schedule-sheet__bar"
                       role="button"
@@ -492,20 +539,17 @@ export default function ScheduleSheet({ onClose, onSave, initialRanges = {}, ini
                       onMouseLeave={() => setBarHover((current) => (current?.row === row ? null : current))}
                       onPointerDown={(event) => beginDrag(event, row)}
                       onPointerMove={moveDrag}
-                      onPointerUp={(event) => endDrag(event, row, ranges)}
-                      onPointerCancel={() => {
-                        dragRef.current = null;
-                        setDrag(null);
-                        setBarHover(null);
-                        setCursor(null);
-                      }}
+                      onPointerUp={endDrag}
+                      onPointerCancel={cancelDrag}
+                      onLostPointerCapture={cancelDrag}
                     >
+                      <ScheduleEmptyOutline />
                       {ranges.length === 0 ? (
                         <div
                           className={`schedule-sheet__empty${hot?.kind === "empty" || (editor?.row === row && !editor.original) ? " is-hot" : ""}`}
                         >
-                          <img src="/assets/alarm-rules/schedule/plus.svg" alt="" />
-                          <span>Click or drag to add time</span>
+                          <span className="timeline-add-icon" aria-hidden="true"/>
+                          <span>Click or drag</span>
                         </div>
                       ) : (
                         <div className="schedule-sheet__segments">
@@ -524,31 +568,31 @@ export default function ScheduleSheet({ onClose, onSave, initialRanges = {}, ini
                                 style={placeSpan(piece.start, piece.end, DAY)}
                               >
                                 {piece.kind === "range" && piece.fresh ? <em>New</em> : null}
+                                {piece.kind === "range" && active && !drag && !editor ? (
+                                  <span className="schedule-sheet__tip" role="tooltip">{spanLabel(piece.start, piece.end)}</span>
+                                ) : null}
                                 {piece.kind === "range" && active ? (
                                   <img className="schedule-sheet__pencil" src="/assets/alarm-rules/schedule/pencil.svg" alt="" />
                                 ) : null}
                                 {piece.kind === "gap" && (active || piece.start === 0) ? (
-                                  <img
-                                    className={`${wide || piece.start === 0 ? "schedule-sheet__lead-plus" : "schedule-sheet__gap-plus"}${active ? "" : " schedule-sheet__idle-plus"}`}
-                                    src="/assets/alarm-rules/schedule/plus.svg"
-                                    alt=""
-                                  />
+                                  <span className={`timeline-add-icon ${wide || piece.start === 0 ? "schedule-sheet__lead-plus" : "schedule-sheet__gap-plus"}${active ? "" : " schedule-sheet__idle-plus"}`} aria-hidden="true"/>
                                 ) : null}
                               </div>
                             );
                           })}
                         </div>
                       )}
-                      {drag?.row === row || (editor?.fromDrag && editor.row === row) ? (
+                      {drag?.row === row ? (
                         <div
                           className="schedule-sheet__drag"
                           style={placeSpan(
-                            drag?.row === row ? Math.min(drag.anchor, drag.current) : editor.start,
-                            drag?.row === row ? Math.max(drag.anchor, drag.current) : editor.end,
+                            Math.min(drag.anchor, drag.current),
+                            Math.max(drag.anchor, drag.current),
                             DAY,
+                            TIMELINE_INSET,
                           )}
                         >
-                          <img className="schedule-sheet__lead-plus" src="/assets/alarm-rules/schedule/plus.svg" alt="" />
+                          <span className="timeline-add-icon schedule-sheet__lead-plus" aria-hidden="true"/>
                         </div>
                       ) : null}
                     </div>
@@ -567,7 +611,7 @@ export default function ScheduleSheet({ onClose, onSave, initialRanges = {}, ini
                       }}
                     >
                       <img src="/assets/alarm-rules/schedule/trash.svg" alt="" />
-                      {trashHover === row ? <span className="schedule-sheet__tip">Remove all time ranges</span> : null}
+                      {trashHover === row ? <span className="schedule-sheet__tip">Remove time ranges</span> : null}
                     </button>
                     <button
                       type="button"
@@ -646,7 +690,7 @@ export default function ScheduleSheet({ onClose, onSave, initialRanges = {}, ini
           </button>
           <button
             type="button"
-            className="event-sheet__save"
+            className={`event-sheet__save${!WEEK_DAYS.some(day=>(rangesByRow[day]??[]).length)?' is-incomplete':''}`}
             onClick={() => {
               if (!WEEK_DAYS.some((day) => (rangesByRow[day] ?? []).length)) setEmptySave(true);
               else onSave({ repeat: "weekly", ranges: rangesByRow, zone });
@@ -656,23 +700,6 @@ export default function ScheduleSheet({ onClose, onSave, initialRanges = {}, ini
           </button>
         </div>
       </section>
-      {overwrite ? (
-        <RuleGuard
-          title="This time is already set"
-          confirmLabel="Overwrite"
-          cancelLabel="Keep it"
-          onCancel={() => setOverwrite(null)}
-          onConfirm={() => {
-            const pending = overwrite;
-            setOverwrite(null);
-            writeEditor(pending);
-          }}
-        >
-          <p>
-            {overwrite.row ? `${overwrite.row} already has hours here.` : "These hours are already set."} Overwrite the part you covered? The rest of that block stays.
-          </p>
-        </RuleGuard>
-      ) : null}
       {clearDay ? (
         <RuleGuard
           title={`Remove ${clearDay}'s hours?`}

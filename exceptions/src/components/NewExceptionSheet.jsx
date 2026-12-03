@@ -1,3 +1,5 @@
+import NewExceptionLayout from "../../../shared/components/NewExceptionLayout";
+import TimeRangeDialog from "./TimeRangeDialog";
 import { useReviewState, useReviewScope } from "../hooks/useReviewSession";
 import { useEffect, useId, useRef, useState } from "react";
 import ScheduleTimeInput from "./ScheduleTimeField";
@@ -81,7 +83,7 @@ function monthCells(cursor) {
   return weeks.filter((week) => week.some((day) => day.getMonth() === cursor.getMonth()));
 }
 
-export default function NewExceptionSheet({
+function LegacyNewExceptionSheet({
   initial = null,
   scheduleRanges = null,
   zone,
@@ -483,4 +485,11 @@ export default function NewExceptionSheet({
       </section>
     </div>
   );
+}
+
+export default function NewExceptionSheet(props) {
+  const timelineLayout = !props.section && (!props.initial?.type || props.initial.type === "hours");
+  return timelineLayout
+    ? <NewExceptionLayout {...props} RangeDialog={TimeRangeDialog} />
+    : <LegacyNewExceptionSheet {...props} />;
 }

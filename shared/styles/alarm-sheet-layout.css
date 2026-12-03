@@ -1,0 +1,988 @@
+/* Shared modal structure. The 677px desktop floor includes the 480px
+   Exceptions empty state, body padding, header, footer, and panel border. */
+:root {
+  --alarm-sheet-min-height: min(677px, calc(100dvh - 24px));
+  --alarm-sheet-header-height: 64px;
+  --alarm-sheet-footer-height: 68px;
+}
+
+.event-sheet__panel,
+.people-sheet__panel,
+.exception-sheet__panel,
+.schedule-sheet__panel {
+  min-height: var(--alarm-sheet-min-height);
+  max-height: calc(100% - 24px);
+}
+
+.event-sheet__header,
+.people-sheet__header,
+.exception-new__header,
+.schedule-sheet__header {
+  height: var(--alarm-sheet-header-height);
+  flex: none;
+}
+
+.event-sheet__actions,
+.people-sheet__actions,
+.schedule-sheet__actions {
+  position: relative;
+  inset: auto;
+  z-index: 3;
+  display: flex;
+  flex: none;
+  width: 100%;
+  height: var(--alarm-sheet-footer-height);
+  min-height: var(--alarm-sheet-footer-height);
+  align-self: stretch;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 0;
+  padding: 15px 20px 16px;
+  border: 0;
+  border-top: 1px solid #303039;
+  border-radius: 0;
+  background: #1d1f27;
+  box-shadow: none;
+  filter: none;
+}
+
+.event-sheet__body,
+.exception-sheet__body,
+.schedule-sheet__body {
+  min-height: 0;
+  padding: 32px 48px 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+}
+
+.event-sheet__stack {
+  flex: none;
+  max-height: none;
+  overflow: visible;
+}
+
+.exception-sheet__body > .exception-list {
+  flex: none;
+  max-height: none;
+  overflow: visible;
+}
+
+.exception-sheet__empty {
+  aspect-ratio: auto;
+  min-height: 480px;
+  flex: 1 0 480px;
+}
+
+/* People search travels with the cards, then pins below the header. */
+.people-sheet__body {
+  gap: 0;
+  padding: 0;
+}
+
+.people-sheet__search-header {
+  position: sticky;
+  top: 12px;
+  padding-bottom: 16px;
+  margin-bottom: -16px;
+  background: #1d1f27;
+}
+
+.people-sheet__search-header::before {
+  top: -12px;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: #1d1f27;
+}
+
+.people-sheet__body.is-scrolled .people-sheet__search-header::before {
+  display: block;
+}
+
+.people-sheet__scroll-content {
+  flex: 1 1 auto;
+  padding: 0 48px;
+}
+
+.people-sheet__card {
+  padding: 32px 0 0;
+  background: transparent;
+}
+
+.people-sheet__scrollbar {
+  top: 12px;
+  bottom: 0;
+}
+
+.camera-sheet__body {
+  padding: 32px 48px 0;
+  overflow: hidden;
+}
+
+.camera-sheet__card {
+  flex: 1 1 auto;
+  padding: 0;
+}
+
+.camera-sheet__search-header {
+  position: relative;
+  top: auto;
+  padding: 0;
+  margin: 0;
+}
+
+.camera-sheet__search-header::before {
+  display: none;
+}
+
+.camera-sheet__scroll {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+}
+
+.b3-camera-sheet.is-sidebar .camera-sheet__card {
+  padding: 0;
+}
+
+.b3-camera-sheet .b3-camera-filter-rail {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Keep the time axis visible while the seven day rows scroll past it. */
+.schedule-sheet__hours {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #242530;
+}
+
+.exception-new__body {
+  align-items: flex-start;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.exception-new__col {
+  overflow: visible;
+  padding-bottom: 32px;
+}
+
+.exception-dates-hours .edh-body {
+  padding-bottom: 32px;
+}
+
+/* Scroll viewports meet the footer: partially visible content has no blank strip. */
+.exception-new__body,
+.exception-dates-hours .edh-body {
+  padding-bottom: 0;
+}
+
+/* Match the schedule empty rows to the Figma input state. */
+.schedule-sheet__empty {
+  position: relative;
+  box-sizing: border-box;
+  border: 0;
+  font-weight: 500;
+}
+
+.schedule-sheet__empty span {
+  font-weight: 500;
+}
+
+.schedule-sheet__bar::after {
+  display: none;
+}
+
+/* End spacing belongs to the scrollable content, so it appears after Sunday
+   at the end of the scroll, without a permanent gap over clipped rows. */
+.schedule-sheet__body {
+  padding-bottom: 32px;
+}
+
+.schedule-sheet__empty img {
+  filter: brightness(0) invert(1);
+  opacity: 0.16;
+}
+
+.schedule-sheet__bar:hover .schedule-sheet__empty img,
+.schedule-sheet__bar:focus-visible .schedule-sheet__empty img,
+.schedule-sheet__empty.is-hot img {
+  filter: none;
+  opacity: 1;
+}
+
+.schedule-sheet__empty.is-hot {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* A single inset SVG stroke keeps the Figma dash spacing at every width. */
+.schedule-sheet__empty-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.schedule-sheet__empty-outline rect {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.2);
+  stroke-width: 1px;
+  stroke-dasharray: 8px 8px;
+}
+
+/* Filled rows share the same outline and idle/hover affordance. */
+.schedule-sheet__empty-outline {
+  z-index: 4;
+}
+
+.schedule-sheet__idle-plus {
+  filter: brightness(0) invert(1);
+  opacity: 0.16;
+}
+
+
+
+/* Updated schedule row states from the Time ranges states reference. */
+.schedule-sheet__guides {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.schedule-sheet__guides span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.schedule-sheet__bar { cursor: pointer; }
+.schedule-sheet__bar:has(.schedule-sheet__drag) { cursor: crosshair; }
+.schedule-sheet__empty-outline { z-index: 1; }
+.schedule-sheet__bar:has(.schedule-sheet__empty.is-hot) .schedule-sheet__empty-outline { visibility: hidden; }
+.schedule-sheet__segment.is-gap { background: #292a36; }
+.schedule-sheet__segment.is-range { z-index: 2; border-color: #292a36; }
+.schedule-sheet__segment.is-range.is-hot { border-color: #242530; }
+.schedule-sheet__segment.is-gap.is-hot { z-index: 2; }
+.schedule-sheet__idle-plus { opacity: 0.4; }
+.schedule-sheet__segment.is-hot .schedule-sheet__idle-plus { filter: none; opacity: 1; }
+.schedule-sheet__tip { z-index: 8; }
+
+.schedule-sheet__drag {
+  border: 1px solid #242530;
+  background-image:
+    linear-gradient(rgba(98, 102, 230, 0.4), rgba(98, 102, 230, 0.4)),
+    linear-gradient(#292a36, #292a36);
+  box-shadow: none;
+}
+
+.schedule-sheet__drag .schedule-sheet__lead-plus {
+  filter: brightness(0) invert(1);
+  opacity: 0.4;
+}
+
+/* Each hour label starts at its tick, matching the updated timeline. */
+.schedule-sheet__hours-track span,
+.alarm-rule__week-scale span {
+  transform: none;
+  text-align: left;
+}
+
+.schedule-sheet__guides span {
+  transform: translateX(-0.5px);
+}
+
+/* Header ticks and row guides use the same inset and percentage coordinates. */
+.schedule-sheet__hours-track {
+  height: 40px;
+}
+
+.schedule-sheet__hours-scale {
+  position: absolute;
+  inset: 0 12px;
+}
+
+.schedule-sheet__hours-track span {
+  position: absolute;
+  top: 0;
+  width: calc(100% / 12);
+  height: 40px;
+  padding: 8px 6px;
+}
+
+.schedule-sheet__hours-track span::before,
+.schedule-sheet__hours-scale::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.16);
+  transform: translateX(-0.5px);
+  content: "";
+}
+
+.schedule-sheet__hours-track span::before { left: 0; }
+.schedule-sheet__hours-scale::after { left: 100%; }
+
+.schedule-sheet__guides {
+  left: 12px;
+  right: 12px;
+}
+
+.schedule-sheet__segments {
+  position: absolute;
+  inset: 0 12px;
+}
+
+.schedule-sheet__segment.is-gap[data-start="0"] .schedule-sheet__lead-plus {
+  left: 0;
+}
+
+/* Keep the end gutters the same color in empty and populated rows. */
+.schedule-sheet__bar {
+  border-radius: 4px;
+  background: #292a36;
+}
+
+
+.schedule-sheet__description p {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.schedule-sheet__zone-btn {
+  color: #b7b9c6;
+  font-weight: 400;
+}
+
+.schedule-sheet__zone-btn > img {
+  filter: grayscale(1) brightness(1.15);
+}
+
+/* Shared New and Edit time range popup states. */
+.range-dialog__panel {
+  border: 0;
+}
+
+.range-dialog__panel::after {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 1px solid #3b3b44;
+  border-radius: inherit;
+  pointer-events: none;
+  content: "";
+}
+
+.range-dialog__time-group {
+  overflow: hidden;
+  border-radius: 6px;
+}
+.range-dialog__repeat {
+  padding: 16px;
+  border-radius: 6px;
+  background: #242530;
+}
+
+.range-dialog__days {
+  gap: 15px;
+  padding: 0;
+}
+
+.range-dialog__days button {
+  height: 63px;
+  padding: 11px 16px;
+}
+
+.range-dialog__times {
+  height: 124px;
+  padding: 16px;
+}
+
+.range-dialog .schedule-time-field.range-dialog__field {
+  gap: 6px;
+}
+
+.range-dialog .schedule-time-field.range-dialog__field > span {
+  color: #fff;
+}
+
+.range-dialog .schedule-time-field.range-dialog__field .range-dialog__well {
+  height: 68px;
+  gap: 12px;
+}
+
+.range-dialog .schedule-time-field.range-dialog__field .range-dialog__clock input {
+  height: 52px;
+  padding: 0 12px;
+}
+
+.range-dialog .schedule-time-field.range-dialog__field .range-dialog__period button {
+  height: 25px;
+}
+
+.range-dialog__info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #242530;
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  background: #1d1f27;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.range-dialog__info img {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.range-dialog__info p { margin: 0; }
+
+.range-dialog .range-dialog__period { height: 52px; }
+
+/* Figma header placeholder uses its natural, upright 28px geometry. */
+.alarm-rule__mark-spin,
+.event-sheet__mark-spin {
+  position: static;
+  width: 100%;
+  height: 100%;
+}
+
+.alarm-rule__mark img,
+.event-sheet__mark img {
+  transform: none;
+}
+
+/* The filled section heading is one edit target, including its empty space. */
+.alarm-rule__section-head {
+  width: 100%;
+  border: 0;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.alarm-rule__section-head:hover,
+.alarm-rule__section-head:focus-visible {
+  background: #3b3d4b;
+}
+
+.alarm-rule__section-head:focus-visible {
+  outline: 2px solid #828aec;
+  outline-offset: -2px;
+}
+
+.alarm-rule__section-head > .alarm-rule__section-edit {
+  flex: none;
+  color: #fff;
+}
+
+.alarm-rule__section-head:hover > .alarm-rule__section-edit img,
+.alarm-rule__section-head:focus-visible > .alarm-rule__section-edit img {
+  content: url('/assets/alarm-rules/edit-hover.svg');
+}
+
+.alarm-rule__section-head:hover > .alarm-rule__section-edit,
+.alarm-rule__section-head:focus-visible > .alarm-rule__section-edit {
+  background: rgba(130, 138, 236, 0.16);
+}
+
+/* Reserve label space so the heading stays still when the action appears. */
+.alarm-rule__section-head > .alarm-rule__section-edit-label {
+  flex: none;
+  margin-right: -8px;
+  color: #828aec;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.alarm-rule__section-head:hover > .alarm-rule__section-edit-label,
+.alarm-rule__section-head:focus-visible > .alarm-rule__section-edit-label {
+  opacity: 1;
+}
+
+/* New exception: name and timeline beside the date picker. */
+.exception-layout--embedded { display: flex; flex: 1; min-height: 0; flex-direction: column; }
+.exception-layout { font-family: Inter, sans-serif; }
+.exception-layout__body { display: flex; flex: 1; min-height: 0; overflow: auto; background: #1d1f27; }
+.exception-layout__heading { flex: 1; min-width: 0; }
+.exception-layout__heading p { margin: 2px 0 0; color: #b7b9c6; font-size: 14px; line-height: 20px; }
+.exception-layout__left { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 20px; padding: 24px 0 24px 20px; }
+.exception-layout__right { display: flex; flex: none; width: 409px; padding: 24px 20px; }
+.exception-layout h3 { margin: 0; color: #f1f1f1; font-size: 16px; font-weight: 600; line-height: 24px; letter-spacing: -.64px; }
+.exception-layout__name, .exception-layout__hours, .exception-layout__dates { border-radius: 8px; background: #242530; }
+.exception-layout__name { overflow: hidden; }
+.exception-layout__name > div { padding: 16px 16px 12px; border-bottom: 1px solid #1d1f27; }
+.exception-layout__name-input { margin-top: 20px; padding: 0 12px; }
+.exception-layout__name input { width: 100%; height: 52px; margin-top: 0; padding: 4px 12px; border: 1px solid #3b3d49; border-radius: 8px; background: #1d1f27; color: #fff; font: 400 14px/1.5 Inter, sans-serif; }
+.exception-layout__name input:focus { border-color: rgba(255,255,255,.4); outline: none; }
+.exception-layout__name > p { display: flex; align-items: flex-start; gap: 12px; margin: 0; padding: 12px 24px; color: #a6abba; font-size: 12px; line-height: 16px; }
+.exception-layout__name > p img { width: 16px; height: 16px; flex: none; }
+.exception-layout__hours { flex: 1; min-height: 290px; padding: 16px; }
+.exception-layout__dates { display: flex; flex: 1; flex-direction: column; gap: 12px; padding: 16px; }
+.exception-layout__dates-heading { display: flex; align-items: center; gap: 12px; }
+.exception-layout__dates-heading h3 { flex: 1; }
+.exception-layout__dates-heading > button { padding: 0; border: 0; background: transparent; color: #f1f1f1; font: 400 13px/20px Inter,sans-serif; cursor: pointer; }
+.exception-layout__dates-heading > button:disabled { opacity: .4; cursor: default; }
+.exception-layout__tabs { display: flex; gap: 4px; height: 40px; padding: 4px; border-radius: 100px; background: rgba(0,0,0,.2); }
+.exception-layout__tabs button { flex: 1; padding: 0 10px; border: 0; border-radius: 100px; background: transparent; color: rgba(255,255,255,.6); font: 400 14px/24px Roboto,Inter,sans-serif; cursor: pointer; }
+.exception-layout__tabs button[aria-selected="true"] { background: #101319; color: #fff; font-weight: 600; }
+.exception-layout .exception-new__cal { width: 100%; }
+.exception-layout .exception-new__week, .exception-layout .exception-new__days { width: 100%; grid-template-columns: repeat(7,minmax(0,1fr)); }
+.exception-layout .exception-new__week { border-bottom: 1px solid rgba(255,255,255,.05); }
+.exception-layout .exception-new__days { height: auto; margin-top: 4px; }
+.exception-layout .exception-new__month .is-next { background: rgba(255,255,255,.05); }
+.exception-layout__repeat { display: flex; height: 36px; align-items: center; justify-content: center; gap: 8px; padding: 8px 12px 8px 8px; border: 1px solid transparent; background: transparent; color: #e5e5f0; font: 400 13px/18px Inter,sans-serif; cursor: pointer; }
+.exception-layout__repeat img { width: 18px; height: 18px; }
+.exception-layout__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.exception-timeline { --exception-grid-color: rgba(255,255,255,.05); padding: 0 12px; margin-top: 12px; }
+.exception-timeline__axis { height: 32px; margin: 0 54px 0 0; padding: 0 12px; }
+.exception-timeline__axis > div { position: relative; height: 100%; }
+.exception-timeline__axis span { position: absolute; top: 0; height: 100%; width: calc(100% / 12); padding: 8px 6px; border-left: 1px solid var(--exception-grid-color); color: #898c9c; font-size: 12px; line-height: 16px; white-space: nowrap; }
+.exception-timeline__row { display: flex; align-items: center; gap: 16px; padding: 12px 0; }
+.exception-timeline__track { position: relative; flex: 1; height: 38px; min-width: 0; border-radius: 4px; background: #292a36; cursor: pointer; touch-action: none; }
+.exception-timeline__track:has(.exception-timeline__preview) { cursor: crosshair; }
+.exception-timeline__track:focus-visible { outline: 2px solid #aaa7ff; outline-offset: 3px; }
+.exception-timeline__scale { position: absolute; inset: 0 12px; }
+.exception-timeline__guides { position: absolute; inset: -12px 12px; pointer-events: none; }
+.exception-timeline__guides i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  /* Guides stop at the opaque row, as they do in Schedule. */
+  background: linear-gradient(to bottom,
+    var(--exception-grid-color) 0 12px,
+    transparent 12px calc(100% - 12px),
+    var(--exception-grid-color) calc(100% - 12px) 100%);
+}
+.exception-timeline__empty { position: absolute; inset: 0 -12px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 4px; color: rgba(255,255,255,.4); font-size: 13px; font-weight: 500; }
+.exception-timeline__empty img { width: 20px; height: 20px; filter: grayscale(1) brightness(0) invert(1); opacity: .16; }
+.exception-timeline__empty.is-hot, .exception-timeline__piece.is-gap.is-hot { background: rgba(98,102,230,.4); color: #fff; }
+.exception-timeline__empty.is-hot img { filter: none; opacity: 1; }
+.exception-timeline__piece { position: absolute; top: 0; height: 100%; border-radius: 4px; }
+.exception-timeline__piece.is-range { z-index: 2; border: 1px solid #292a36; background: rgba(130,138,236,.65); }
+.exception-timeline__piece.is-range.is-hot { background: #828aec; border-color: #242530; }
+.exception-timeline__piece.is-gap { overflow: hidden; }
+.exception-timeline__piece.is-gap.is-hot { z-index: 2; border: 1px solid #242530; }
+.exception-timeline__piece.is-recent { animation: schedule-range-added 1600ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .exception-timeline__piece.is-recent { animation: none; box-shadow: inset 0 0 0 2px #b6b3ff; }
+}
+.exception-timeline__plus, .exception-timeline__pencil { position: absolute; left: 0; top: 9px; width: 20px; height: 20px; }
+.exception-timeline__plus { filter: grayscale(1) brightness(0) invert(1); opacity: .4; }
+.exception-timeline__plus:not(.is-leading) { left: 12px; }
+.exception-timeline__plus.is-centered { left: 50%; transform: translateX(-50%); }
+.exception-timeline__piece.is-hot .exception-timeline__plus { filter: none; opacity: 1; }
+.exception-timeline__pencil { left: 8px; }
+.exception-timeline__preview { position: absolute; top: 0; z-index: 3; height: 100%; overflow: hidden; border-radius: 4px; background-image: linear-gradient(rgba(98,102,230,.4),rgba(98,102,230,.4)),linear-gradient(#292a36,#292a36); border: 1px solid #242530; pointer-events: none; }
+.exception-timeline__preview img { position: absolute; top: 9px; left: 12px; width: 20px; height: 20px; filter: brightness(0) invert(1); opacity: .4; }
+.exception-timeline__cursor { position: absolute; top: -12px; bottom: -12px; z-index: 4; width: 1px; background: rgba(255,255,255,.4); pointer-events: none; }
+.exception-timeline__cursor > span { position: absolute; bottom: 100%; left: 0; transform: translateX(-50%); padding: 4px 6px; border-radius: 12px; background: #7b7b84; color: #fff; font-size: 12px; white-space: nowrap; }
+.exception-timeline__tip { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); padding: 8px; border-radius: 4px; background: #000; color: #fff; font-size: 12px; white-space: nowrap; pointer-events: none; z-index: 2; }
+.exception-timeline .schedule-sheet__tool { width: 38px; height: 38px; flex: none; }
+.exception-timeline .schedule-empty-outline { pointer-events: none; }
+@media (max-width: 1050px) {
+  .exception-layout__right { width: 355px; }
+  .exception-timeline__axis span { font-size: 10px; padding-left: 3px; }
+}
+@media (max-width: 760px) {
+  .exception-layout__body { flex-direction: column; }
+  .exception-layout__left { width: 100%; padding: 20px; }
+  .exception-layout__right { width: 100%; padding: 0 20px 24px; }
+  .exception-layout__dates { max-width: 369px; margin: auto; }
+}
+
+/* Date ranges form one band, with solid color only at their endpoints. */
+.exception-layout .exception-new__days button.is-range-day {
+  border-radius: 0;
+  background: rgba(98, 102, 230, 0.12);
+  color: #fff;
+  box-shadow: inset 1px 0 #242530;
+}
+
+.exception-layout .exception-new__days button.is-range-start {
+  border-top-left-radius: 8px;
+  border-bottom-left-radius: 8px;
+  background: #6266e6;
+  box-shadow: none;
+}
+
+.exception-layout .exception-new__days button.is-range-end {
+  border-top-right-radius: 8px;
+  border-bottom-right-radius: 8px;
+  background: #6266e6;
+  box-shadow: none;
+}
+
+.exception-layout .exception-new__days button.is-range-preview-end {
+  background: #828aec;
+  box-shadow: inset 0 0 0 1px #b3b7ff;
+}
+
+/* Affected cameras: Figma single-list selection states. */
+.camera-sheet .exception-sheet__panel { height: 100dvh; max-height: 100%; }
+.camera-sheet .event-sheet__header { gap: 16px; padding: 0 20px; }
+.camera-sheet .event-sheet__header > h2 { flex: 1; margin: 0; color: #f1f1f1; font: 600 16px/24px Inter,sans-serif; letter-spacing: -.64px; }
+.camera-sheet .camera-sheet__card { gap: 20px; }
+.camera-sheet .camera-sheet__search { height: 44px; min-height: 44px; align-items: center; gap: 8px; padding-right: 8px; }
+.camera-sheet .camera-sheet__search > label { height: 42px; padding-left: 4px; }
+.camera-sheet .camera-sheet__search label img:first-child { width: 20px; height: 20px; margin: 0 6px; }
+.camera-sheet .camera-sheet__search label img:nth-child(2) { display: none; }
+.camera-sheet .camera-sheet__search input { width: 0; padding: 0; font: 500 14px/18px Inter,sans-serif; }
+.camera-sheet .camera-sheet__filters { flex: 0 0 576px; height: 44px; }
+.camera-sheet .camera-sheet__filters > .camera-sheet__filter { flex: 1; min-width: 0; }
+.camera-sheet .camera-sheet__filters > .camera-sheet__filter > button { height: 44px; }
+.camera-sheet .camera-sheet__capabilities { display: flex; flex: none; height: 28px; border-radius: 4px; background: rgba(59,61,73,.35); }
+.camera-sheet .camera-sheet__capabilities > .camera-sheet__filter > button { display: flex; height: 28px; align-items: center; gap: 4px; padding: 0 8px; border: 0; border-right: 1px solid #1e1e27; background: transparent; color: #f1f1f1; font: 400 13px/20px Inter,sans-serif; cursor: pointer; }
+.camera-sheet .camera-sheet__capabilities > .camera-sheet__filter:last-child > button { border: 0; }
+.camera-sheet__capabilities i { width: 8px; height: 8px; flex: none; margin: 0 4px; border-radius: 1px; }
+.camera-sheet__capabilities i.is-people { background: #ff461d; }
+.camera-sheet__capabilities i.is-events { background: #6a78f0; }
+.camera-sheet__capabilities b { display: flex; width: 16px; height: 16px; align-items: center; justify-content: center; color: rgba(255,255,255,.6); font-size: 16px; font-weight: 400; }
+.camera-sheet__capabilities > .camera-sheet__filter > button.is-on { background: transparent; }
+.camera-sheet .camera-sheet__capabilities .camera-sheet__filter-menu { left: auto; right: 0; min-width: 200px; }
+.camera-sheet .camera-sheet__grid { grid-template-columns: repeat(var(--camera-list-columns),minmax(0,1fr)); grid-template-rows: repeat(var(--camera-list-rows),44px); grid-auto-flow: column; column-gap: 16px; }
+.camera-sheet .camera-sheet__grid:has(.camera-sheet__empty) { grid-template-rows: 44px auto; grid-auto-flow: row; }
+.camera-sheet .camera-sheet__all { border-radius: 4px; background: rgba(59,61,73,.35); }
+.camera-sheet .camera-sheet__all-count { flex: none; margin: 0; color: rgba(255,255,255,.6); }
+.camera-sheet .camera-sheet__all-label { flex: 1; }
+.camera-sheet .camera-sheet__all > .camera-sheet__all-count { flex: none; margin-left: auto; }
+.camera-sheet .camera-sheet__unavailable-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 0 16px; }
+.camera-sheet .camera-sheet__selected-switch { display: inline-flex; flex: none; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; color: #f1f1f1; font: 400 13px/16px Inter,sans-serif; cursor: pointer; }
+.camera-sheet__selected-switch > i { position: relative; display: block; width: 35px; height: 20px; border-radius: 91px; background: rgba(255,255,255,.1); }
+.camera-sheet__selected-switch > i > b { position: absolute; top: 2px; left: 2px; display: flex; width: 16px; height: 16px; align-items: center; justify-content: center; border-radius: 50%; background: #fff; color: #3b3d49; font-size: 14px; font-weight: 400; font-style: normal; transition: left 160ms ease; }
+.camera-sheet__selected-switch[aria-checked="true"] > i { background: #6266e6; }
+.camera-sheet__selected-switch[aria-checked="true"] > i > b { left: 17px; }
+.camera-sheet__footer-divider { width: 1px; height: 24px; margin: 0 8px; background: #303039; }
+.camera-sheet .camera-sheet__actions .event-sheet__save { width: 120px; min-width: 120px; }
+.camera-sheet .camera-sheet__clear-filters { flex: none; margin: 0; padding: 0 6px; font-size: 12px; }
+.camera-sheet button:focus-visible { outline: 2px solid #828aec; outline-offset: -2px; }
+@media (max-width: 1200px) {
+  .camera-sheet .camera-sheet__filters { flex-basis: 480px; }
+  .camera-sheet .camera-sheet__filters > .camera-sheet__filter > button { padding: 0 8px; font-size: 12px; }
+  .camera-sheet .camera-sheet__capabilities > .camera-sheet__filter > button { padding: 0 4px; }
+}
+@media (max-width: 1000px) {
+  .camera-sheet .camera-sheet__search { height: auto; flex-wrap: wrap; padding: 0; gap: 0; }
+  .camera-sheet .camera-sheet__search > label { flex-basis: calc(100% - 240px); min-width: 180px; }
+  .camera-sheet .camera-sheet__filters { order: 3; flex-basis: 100%; border-top: 1px solid #3b3d49; border-left: 0; }
+  .camera-sheet .camera-sheet__capabilities { margin-right: 8px; }
+  .camera-sheet .camera-sheet__unavailable-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 600px) {
+  .camera-sheet .camera-sheet__body { padding: 20px 16px 0; }
+  .camera-sheet .camera-sheet__selected-switch { font-size: 12px; }
+  .camera-sheet__footer-divider { margin: 0; }
+}
+.camera-sheet__capabilities > .camera-sheet__filter > button > span {
+  width: 48px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Compact icon menus beneath Objects and Events. */
+.camera-sheet .camera-capability__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 8;
+  width: max-content;
+  min-width: 150px;
+  max-width: min(260px, calc(100vw - 32px));
+  max-height: min(400px, calc(100dvh - 180px));
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 8px;
+  background: #171b24;
+  box-shadow: 0 10px 24px rgba(0,0,0,.16);
+}
+.camera-sheet .camera-capability__menu > button {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 32px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 28px 8px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: rgba(255,255,255,.7);
+  font: 500 14px/16px Inter,sans-serif;
+  letter-spacing: -.4px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.camera-sheet .camera-capability__menu > button:hover,
+.camera-sheet .camera-capability__menu > button:focus-visible { background: rgba(103,103,118,.2); }
+.camera-sheet .camera-capability__menu > button[aria-selected="true"] { background: rgba(98,102,230,.2); color: #fff; }
+.camera-capability__icon { display: flex; flex: none; width: 16px; height: 16px; align-items: center; justify-content: center; }
+.camera-capability__icon img { display: block; flex: none; max-width: none; filter: brightness(0) invert(.45); }
+.camera-capability__checked { position: absolute; right: 8px; color: #828aec; }
+
+
+/* An open capability menu uses the outlined active state from the reference. */
+.camera-sheet .camera-sheet__capabilities > .camera-capability > button.is-open {
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px #3b3d49;
+}
+
+/* Camera assignment: search results and the draft assignment have separate lists. */
+.camera-transfer .camera-sheet__body { padding: 24px 24px 0; overflow: hidden; background: #242530; }
+.camera-transfer .camera-sheet__card { position: relative; flex: 1; padding: 0; gap: 20px; overflow: hidden; border-radius: 0; }
+.camera-transfer .camera-sheet__search-header { position: relative; top: auto; flex: none; z-index: 5; }
+.camera-transfer .camera-sheet__search { overflow: visible; }
+.camera-transfer .camera-sheet__search input { font-size: 13px; font-weight: 400; }
+.camera-transfer__workspace { display: grid; grid-template-columns: minmax(0,1fr) 60px minmax(0,1fr); column-gap: 16px; flex: 1; min-height: 0; }
+.camera-transfer__workspace.is-collapsed { grid-template-columns: minmax(0,1fr) 60px 46px; column-gap: 4px; }
+.camera-transfer__pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid rgba(19,20,26,.4); border-radius: 8px 8px 0 0; background: #1d1f27; }
+.camera-transfer__pane-header { display: flex; flex: none; align-items: center; gap: 8px; height: 48px; min-height: 48px; padding: 8px 12px; background: #0e1117; color: #fff; font: 500 13px/16px Inter,sans-serif; letter-spacing: -.4px; }
+.camera-transfer__pane-header > img { width: 20px; height: 20px; flex: none; }
+.camera-transfer__pane-header > button { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-left: auto; padding: 0; border: 0; border-radius: 4px; background: transparent; cursor: pointer; }
+.camera-transfer__pane-header > button img { opacity: .4; transform: rotate(180deg); }
+.camera-transfer__pane-header > button:hover { background: rgba(103,103,118,.2); }
+.camera-transfer__pane-header > button:hover img { opacity: 1; }
+.camera-transfer__list { flex: 1; min-height: 0; padding: 8px 0 8px 8px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #454651 transparent; }
+.camera-transfer__grid { display: grid; align-items: start; column-gap: 16px; }
+.camera-transfer .camera-sheet__row { width: 100%; font-size: 13px; line-height: 16px; color: rgba(255,255,255,.6); }
+.camera-transfer .camera-sheet__row.is-on { color: #fff; }
+.camera-transfer .camera-sheet__row:disabled { cursor: default; }
+.camera-transfer .camera-sheet__all { width: 100%; margin-bottom: 0; height: 44px; flex: none; gap: 8px; padding-left: 8px; }
+.camera-transfer .camera-sheet__all-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 400; color: rgba(255,255,255,.6); }
+.camera-transfer .camera-sheet__all:hover .camera-sheet__all-label, .camera-transfer .camera-sheet__all[aria-pressed="true"] .camera-sheet__all-label { color: #fff; font-weight: 500; }
+.camera-transfer .camera-sheet__all-count { font-size: 13px; }
+.camera-transfer .camera-sheet__empty { margin: 0; padding: 16px 8px; color: rgba(255,255,255,.55); font-size: 13px; }
+.camera-transfer .camera-sheet__fold { margin-top: 8px; }
+.camera-transfer__tools { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; gap: 8px; }
+.camera-transfer__sort { position: absolute; top: 8px; display: flex; align-items: center; justify-content: center; width: 36px; height: 32px; padding: 8px 10px; border: 0; border-radius: 8px; background: rgba(103,103,118,.2); cursor: pointer; }
+.camera-transfer__sort[aria-pressed="true"] { background: rgba(98,102,230,.3); }
+.camera-transfer__moves { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.camera-transfer__action { display: inline-flex; position: relative; }
+.camera-transfer__action > button { display: flex; align-items: center; justify-content: center; width: 44px; height: 28px; padding: 0 12px; border: 1px solid #6266e6; border-radius: 6px; background: rgba(98,102,230,.1); cursor: pointer; }
+.camera-transfer__action > button:hover:not(:disabled) { background: rgba(98,102,230,.3); }
+.camera-transfer__action > button:disabled { border-color: rgba(255,255,255,.1); background: transparent; cursor: default; }
+.camera-transfer__action > button:disabled > img { filter: grayscale(1); opacity: .35; }
+.camera-transfer__action img { flex: none; }
+.camera-transfer__action:has([src$="add-all.svg"]) img { transform: rotate(90deg); }
+.camera-transfer__action:has([src$="remove.svg"]) img { transform: rotate(180deg); }
+.camera-transfer__action:has([src$="remove-all.svg"]) img { transform: rotate(-90deg); }
+.camera-transfer__action::after { content: attr(data-tooltip); position: absolute; z-index: 10; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 6px 8px; border-radius: 4px; background: #0b0d12; color: #fff; font: 12px/16px Inter,sans-serif; white-space: nowrap; pointer-events: none; opacity: 0; }
+.camera-transfer__action:hover::after, .camera-transfer__action:focus-within::after { opacity: 1; }
+.camera-transfer__workspace.is-collapsed .camera-transfer__assigned .camera-transfer__pane-header { height: auto; padding: 8px 0; flex-direction: column; gap: 12px; }
+.camera-transfer__workspace.is-collapsed .camera-transfer__assigned .camera-transfer__pane-header > img { display: none; }
+.camera-transfer__workspace.is-collapsed .camera-transfer__assigned .camera-transfer__pane-header > button { order: -1; margin: 0; }
+.camera-transfer__workspace.is-collapsed .camera-transfer__assigned .camera-transfer__pane-header > button img { transform: none; }
+
+.camera-transfer__assigned .camera-transfer__list { padding: 8px; }
+.camera-transfer__assigned .camera-transfer__grid { width: 100%; }
+.camera-transfer__assigned-count { display: inline-flex; align-items: center; justify-content: center; height: 44px; min-width: 36px; max-width: 100%; border-radius: 4px; background: rgba(59,61,73,.35); color: rgba(255,255,255,.6); font: 500 13px/16px Inter,sans-serif; letter-spacing: -.5px; white-space: nowrap; }
+.camera-transfer__assigned .camera-transfer__list.is-collapsed { display: flex; justify-content: center; align-items: flex-start; padding: 8px 0; }
+
+.camera-transfer__announcement { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.camera-transfer .camera-sheet__actions { height: 68px; min-height: 68px; padding: 16px 20px; gap: 12px; }
+@media (max-width: 900px) {
+  .camera-transfer__workspace { grid-template-columns: minmax(0,1fr) 60px minmax(0,1fr); }
+}
+@media (max-width: 600px) {
+  .camera-transfer .camera-sheet__body { padding: 16px 12px 0; }
+  .camera-transfer .camera-sheet__card { gap: 12px; }
+  .camera-transfer__workspace { column-gap: 0; grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr) 44px minmax(0,1fr); }
+  .camera-transfer__workspace.is-collapsed { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr) 44px 48px; }
+  .camera-transfer__tools { flex-direction: row; }
+  .camera-transfer__moves { flex-direction: row; }
+  .camera-transfer__sort { left: 0; top: 6px; }
+  .camera-transfer__action > button { transform: rotate(90deg); }
+  .camera-transfer__workspace.is-collapsed .camera-transfer__assigned .camera-transfer__pane-header { height: 48px; flex-direction: row; padding: 8px 12px; }
+  .camera-transfer__workspace.is-collapsed .camera-transfer__assigned .camera-transfer__pane-header > button { margin-left: auto; order: 1; }
+}
+
+
+/* The collapsed Assigned column is one full-height expansion target. */
+.camera-transfer__assigned { position: relative; }
+.camera-transfer__workspace.is-collapsed .camera-transfer__assigned { overflow: visible; }
+.camera-transfer__expand-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 4px; background: transparent; }
+.camera-transfer__expand-icon > img { flex: none; opacity: .6; }
+.camera-transfer__expand-target { position: absolute; inset: 0; z-index: 2; display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 8px 8px 0 0; background: transparent; cursor: pointer; }
+.camera-transfer__assigned:hover .camera-transfer__expand-icon,
+.camera-transfer__assigned:focus-within .camera-transfer__expand-icon { background: rgba(130,138,236,.16); }
+.camera-transfer__assigned:hover .camera-transfer__expand-icon > img,
+.camera-transfer__assigned:focus-within .camera-transfer__expand-icon > img { opacity: 1; }
+.camera-transfer__expand-tooltip { position: absolute; right: calc(100% + 8px); top: 12px; z-index: 10; padding: 6px 8px; border-radius: 4px; background: #0b0d12; color: #fff; font: 12px/16px Inter,sans-serif; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; }
+.camera-transfer__assigned:hover .camera-transfer__expand-tooltip,
+.camera-transfer__assigned:focus-within .camera-transfer__expand-tooltip { opacity: 1; visibility: visible; }
+
+
+/* Expanded Assigned exposes the entire header as the collapse control. */
+.camera-transfer__collapse-header { position: relative; flex: none; }
+.camera-transfer__collapse-target { width: 100%; border: 0; text-align: left; cursor: pointer; }
+.camera-transfer__collapse-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; margin-left: auto; border-radius: 4px; }
+.camera-transfer__collapse-icon img { flex: none; opacity: .4; transform: rotate(180deg); }
+.camera-transfer__collapse-target:hover .camera-transfer__collapse-icon,
+.camera-transfer__collapse-target:focus-visible .camera-transfer__collapse-icon { background: rgba(130,138,236,.16); }
+.camera-transfer__collapse-target:hover .camera-transfer__collapse-icon img,
+.camera-transfer__collapse-target:focus-visible .camera-transfer__collapse-icon img { opacity: 1; }
+.camera-transfer__collapse-tooltip { position: absolute; top: calc(100% + 6px); right: 8px; z-index: 10; padding: 6px 8px; border-radius: 4px; background: #0b0d12; color: #fff; font: 12px/16px Inter,sans-serif; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; }
+.camera-transfer__collapse-header:has(.camera-transfer__collapse-target:hover) .camera-transfer__collapse-tooltip,
+.camera-transfer__collapse-header:has(.camera-transfer__collapse-target:focus-visible) .camera-transfer__collapse-tooltip { opacity: 1; visibility: visible; }
+
+/* The sorting menu is portalled above both camera columns and their scroll areas. */
+.camera-transfer__sort-wrap { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 36px; height: 32px; }
+.camera-transfer__sort-wrap .camera-transfer__sort { position: static; }
+.camera-transfer__sort[aria-expanded="true"], .camera-transfer__sort:hover { background: rgba(98,102,230,.3); }
+.camera-transfer__sort-menu { position: fixed; z-index: 100; box-sizing: border-box; width: 190px; max-width: calc(100vw - 24px); overflow-y: auto; padding: 12px; border: 1px solid #3b3d49; border-radius: 8px; background: #1e1e27; box-shadow: 0 12px 24px rgba(0,0,0,.35); font-family: Inter, sans-serif; color: #f2f2f4; }
+.camera-transfer__sort-menu p { margin: 0 0 8px; font-size: 13px; line-height: 20px; }
+.camera-transfer__sort-menu button { position: relative; display: block; width: 100%; height: 36px; padding: 0 12px 0 16px; border: 0; border-radius: 4px; background: transparent; color: #b5b5c2; text-align: left; font: inherit; font-size: 14px; cursor: pointer; }
+.camera-transfer__sort-menu button[aria-checked="true"] { color: #f2f2f4; background: rgba(103,103,118,.12); }
+.camera-transfer__sort-menu button[aria-checked="true"]::before { content: ""; position: absolute; top: 5px; bottom: 5px; left: 0; width: 2px; border-radius: 2px; background: #7779ff; }
+.camera-transfer__sort-menu button:hover, .camera-transfer__sort-menu button:focus-visible { background: rgba(103,103,118,.25); outline: 1px solid #7779ff; }
+.camera-transfer__sort-divider { height: 1px; background: #3b3d49; margin: 12px 0; }
+@media (max-width: 600px) { .camera-transfer__sort-wrap { left: 0; top: 6px; transform: none; } }
+
+/* Final Exceptions editor: explanatory copy precedes each control. */
+.exception-layout__name > div { padding: 16px 16px 24px; border: 0; }
+.exception-layout__hint { margin: 8px 0 0; padding: 0 24px; color: #a6abba; font: 400 14px/20px Inter,sans-serif; }
+.exception-layout__name-input { margin-top: 20px; padding: 0 20px; }
+.exception-layout__name input { padding: 3px 16px; border-color: #ffffff1a; }
+.exception-layout__hours { display: flex; flex-direction: column; padding: 0; }
+.exception-layout__hours-content { flex: 1; min-height: 290px; padding: 16px; border-radius: 8px; background: #242530; }
+.exception-layout__dates { display: flex; flex-direction: column; gap: 0; padding: 0; }
+.exception-layout__dates-content { display: flex; flex: 1; flex-direction: column; gap: 12px; padding: 16px; border-radius: 8px; background: #242530; }
+.exception-layout__dates-content > .exception-layout__hint { margin: -4px 0 8px; }
+.exception-layout__dates-heading > button:disabled { opacity: 1; }
+.exception-layout .is-invalid { outline: 1px solid #ff7c81; outline-offset: -1px; background: #1d1f27; }
+.exception-layout .exception-layout__error { display: block; flex: none; margin: 0; padding: 8px 16px; color: #ffb0b2; font: 400 14px/20px Inter,sans-serif; background: #1d1f27; border-radius: 0 0 8px 8px; }
+.exception-layout__name.is-invalid { border: 1px solid #ff7c81; outline: none; }
+.exception-layout__name.is-invalid > div { border-radius: 8px; border-bottom: 1px solid #1d1f27; background: #242530; }
+.exception-layout__name input[aria-invalid="true"] { border-color: rgba(255,255,255,.1); }
+.exception-layout__name > .exception-layout__error { padding: 8px 16px; font: 400 14px/21px Poppins,Inter,sans-serif; letter-spacing: 0; }
+.exception-layout .exception-new__days[aria-invalid="true"] { outline: none; background: transparent; }
+.exception-layout .exception-timeline__track[aria-invalid="true"] { outline: none; background: #292a36; }
+.exception-layout:not(.is-dates-hours) .exception-layout__body { min-height: 560px; }
+.exception-layout:not(.is-dates-hours) .exception-timeline { margin-top: 24px; padding: 0 4px 0 20px; }
+.exception-layout:not(.is-dates-hours) .exception-timeline__axis { margin-right: 54px; height: 64px; }
+.exception-layout:not(.is-dates-hours) .exception-timeline__axis span:last-child { border-right: 1px solid var(--exception-grid-color); }
+.exception-layout:not(.is-dates-hours) .exception-timeline__guides { inset: 0 12px -32px; }
+.exception-layout:not(.is-dates-hours) .exception-timeline__guides i { background: linear-gradient(to bottom, transparent 0 calc(100% - 32px), var(--exception-grid-color) calc(100% - 32px) 100%); }
+.exception-layout:not(.is-dates-hours) .exception-timeline__row { padding: 0 0 32px; }
+.exception-layout:not(.is-dates-hours) .exception-timeline__track { height: 64px; }
+.exception-layout:not(.is-dates-hours) .exception-timeline__plus,
+.exception-layout:not(.is-dates-hours) .exception-timeline__pencil,
+.exception-layout:not(.is-dates-hours) .exception-timeline__preview img { top: 22px; }
+@media(max-width:760px) {
+  .exception-layout:not(.is-dates-hours) .exception-layout__body { min-height: 0; }
+  .exception-layout__hint { padding: 0; }
+}
+
+/* Keep the action slot in the layout while its controls enter. */
+.exception-actions { background: #1d1f27; transition: border-color 180ms ease; }
+.exception-actions > button { opacity: 1; transform: translateY(0); transition: opacity 180ms ease, transform 220ms cubic-bezier(.22,1,.36,1); }
+.exception-actions.is-concealed { pointer-events: none; border-top-color: transparent; }
+.exception-actions.is-concealed > button { visibility: hidden; opacity: 0; transform: translateY(12px); }
+.exception-actions:not(.is-concealed) > button { animation: exception-actions-enter 240ms cubic-bezier(.22,1,.36,1) both; }
+@keyframes exception-actions-enter {
+ from { opacity: 0; transform: translateY(12px); }
+ to { opacity: 1; transform: translateY(0); }
+}
+.exception-layout__section-title { display: flex; align-items: baseline; }
+.exception-layout__step { flex: 0 0 24px; text-align: left; }
+.exception-layout .exception-new__cal { max-width: 336px; align-self: center; border-radius: 12px; overflow: hidden; }
+.exception-layout .exception-new__week { padding: 0 4px; gap: 1px; }
+.exception-layout .exception-new__days { width: calc(100% - 8px); margin: 4px auto 0; gap: 0 1px; }
+.exception-layout .exception-new__month .is-next { background: transparent; }
+.exception-layout__name input::placeholder { color: #ffffff80; opacity: 1; }
+@media(prefers-reduced-motion:reduce) {
+ .exception-actions,.exception-actions > button { transition: none; }
+ .exception-actions:not(.is-concealed) > button { animation: none; }
+ .exception-actions.is-concealed > button { transform: none; }
+}
+
+/* Exception forms show their actions immediately; incomplete Save still validates. */
+.exception-new__actions.exception-actions > button { animation: none; }
+.exception-manager .exception-new__actions > button { display: inline-flex; height: 36px; min-height: 36px; align-items: center; justify-content: center; padding: 0 16px; line-height: 20px; text-align: center; }
+.exception-new__actions .event-sheet__save.is-incomplete {
+ background: linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.4)),#6266e6;
+ color: #999;
+ opacity: 1;
+ box-shadow: none;
+}
+.exception-new__actions .event-sheet__save.is-incomplete:hover { box-shadow: none; }
+
+/* Consistent footer actions throughout the Alarm Rules modals. */
+:is(.event-sheet,.people-sheet,.schedule-sheet,.exception-sheet,.range-dialog,.rule-guard,.workspace-guard)
+:is(.event-sheet__actions,.people-sheet__actions,.schedule-sheet__actions,.range-dialog__footer,.rule-guard__actions,.workspace-guard__actions) > button,
+.workspace-picker .workspace-picker__panel > footer > button {
+ display: inline-flex;
+ height: 36px;
+ min-height: 36px;
+ align-items: center;
+ justify-content: center;
+ padding: 0 16px;
+ line-height: 20px;
+ text-align: center;
+}
+:is(.event-sheet__actions,.people-sheet__actions,.schedule-sheet__actions,.range-dialog__footer) > button.is-incomplete {
+ background: linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.4)),#6266e6;
+ color: #999;
+ opacity: 1;
+ cursor: pointer;
+ box-shadow: none;
+}
+:is(.event-sheet__actions,.people-sheet__actions,.schedule-sheet__actions,.range-dialog__footer) > button.is-incomplete:hover { box-shadow: none; }
+.modal-validation { flex: none; width: 100%; margin: 0; padding: 8px 20px; background: #1d1f27; color: #ffb0b2; font: 400 14px/20px Inter,sans-serif; }
+.event-sheet__stack[aria-invalid="true"] { outline: 1px solid #ff7c81; outline-offset: -1px; border-radius: 8px; }
+
+/* Timeline add affordances share the label color, including hover and focus. */
+.timeline-add-icon {
+  display:block;
+  flex:none;
+  width:20px;
+  height:20px;
+  background-color:currentColor;
+  mask:url('/assets/alarm-rules/schedule/plus.svg') center / contain no-repeat;
+  -webkit-mask:url('/assets/alarm-rules/schedule/plus.svg') center / contain no-repeat;
+}
+.schedule-sheet__empty .timeline-add-icon,
+.exception-timeline__empty .timeline-add-icon { filter:none; opacity:1; }
+.schedule-sheet__empty.is-hot,
+.schedule-sheet__bar:focus-visible .schedule-sheet__empty,
+.exception-timeline__empty.is-hot,
+.exception-timeline__track:focus-visible .exception-timeline__empty { color:#aaa7ff; }
+.schedule-sheet__segment.is-gap,
+.exception-timeline__piece.is-gap { color:rgba(255,255,255,.4); }
+.schedule-sheet__segment.is-gap.is-hot,
+.exception-timeline__piece.is-gap.is-hot { color:#aaa7ff; }
+.schedule-sheet__segment .timeline-add-icon,
+.exception-timeline__piece .timeline-add-icon { filter:none; opacity:1; }
+.schedule-sheet__drag .timeline-add-icon,
+.exception-timeline__preview .timeline-add-icon { color:#aaa7ff; filter:none; opacity:1; }
+.exception-timeline__preview .timeline-add-icon { position:absolute; top:9px; left:12px; }
+.exception-layout:not(.is-dates-hours) .exception-timeline__preview .timeline-add-icon { top:22px; }

@@ -3,7 +3,8 @@ import { useEffect, useLayoutEffect, useState } from "react";
 // Local design review only: reload restores the current tab, not a new visit.
 const enabled = import.meta.env.DEV;
 const restoring = enabled && performance.getEntriesByType("navigation")[0]?.type === "reload";
-const prefix = `panasonic-review:v1:${location.pathname}:`;
+const reviewCase = enabled ? new URLSearchParams(location.search).get("review") : null;
+const prefix = `panasonic-review:v1:${location.pathname}:${reviewCase ? `review:${reviewCase}:` : ""}`;
 
 function encode(value) {
   return JSON.stringify(value, function (key, item) {

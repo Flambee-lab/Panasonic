@@ -57,7 +57,7 @@ export default function B3Preview() {
               <header className="alarm-rule__header">
                 <span className="alarm-rule__mark" aria-hidden="true">
                   <span className="alarm-rule__mark-spin">
-                    <img src="/assets/alarm-rules/rule-mark.svg" alt="" />
+                    <img src="/assets/alarm-rules/header-placeholder.svg" alt="" />
                   </span>
                 </span>
                 <div className="alarm-rule__heading">

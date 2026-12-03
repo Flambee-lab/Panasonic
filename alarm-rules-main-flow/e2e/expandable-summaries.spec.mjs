@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+
+const browser=await chromium.launch();
+try {
+  const page=await browser.newPage({viewport:{width:1366,height:768}}),errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(`${process.env.BASE_URL||'http://localhost:5173'}/alarm-rules?section=rules`);
+  await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();
+  await page.getByRole('textbox',{name:'Name',exact:true}).fill('Compact weekly rule');
+  // Restore a real creation draft with multiple time ranges on five days.
+  await page.evaluate(async()=>{
+    const {WORKSPACE_RULES}=await import('/src/data/alarm-workspace.js');
+    const rule=WORKSPACE_RULES[0],prefix='panasonic-review:v1:/alarm-rules:';
+    const schedule={...rule.schedule,ranges:Object.fromEntries(Object.entries(rule.schedule.ranges).map(([day,ranges])=>[day,['Saturday','Sunday'].includes(day)?[]:ranges]))};
+    for(const [key,value] of Object.entries({savedCameraIds:rule.cameraIds,eventTypeIds:rule.eventTypeIds,savedPeopleIds:rule.peopleIds,savedSchedule:schedule}))sessionStorage.setItem(`${prefix}NewAlarmRule:${key}`,JSON.stringify(value));
+  });
+  await page.reload();
+  const editor=page.locator('.alarm-rule.is-creating');
+  await editor.waitFor();
+  const schedule=editor.locator('#alarm-section-schedules');
+  const toggle=()=>schedule.locator('.workspace-disclosure__toggle');
+  assert.equal(await toggle().getAttribute('aria-expanded'),'false');
+  assert.equal(await schedule.locator('.workspace-disclosure__count').innerText(),'5 days a week');
+  assert.equal(await editor.locator('.workspace-disclosure.is-expanded').count(),0);
+  const addExceptions=editor.getByRole('button',{name:/Add exceptions/});
+  const actionBounds=await addExceptions.boundingBox(),footer=await editor.locator('.alarm-rule__footer').boundingBox();
+  assert.ok(actionBounds.y+actionBounds.height<=footer.y,'Add exceptions must fit above the footer with compact summaries');
+  await page.screenshot({path:'/tmp/compact-new-alarm-rule.png'});
+  await toggle().click();
+  assert.equal(await toggle().getAttribute('aria-expanded'),'true');
+  assert.ok(await schedule.locator('.alarm-rule__week').isVisible());
+  assert.equal(await schedule.locator('.alarm-rule__week-row').count(),7);
+  await page.screenshot({path:'/tmp/expanded-weekly-schedule.png'});
+  await editor.locator('#alarm-section-events .workspace-disclosure__toggle').click();
+  await editor.locator('#alarm-section-cameras .workspace-disclosure__toggle').click();
+  assert.equal(await editor.locator('.workspace-disclosure.is-expanded').count(),3);
+  await schedule.getByRole('button',{name:'Edit schedules',exact:true}).click();
+  const modal=page.locator('.schedule-sheet');await modal.waitFor();
+  await modal.getByRole('button',{name:'Save time ranges',exact:true}).click();
+  await modal.waitFor({state:'detached'});
+  assert.equal(await editor.locator('.workspace-disclosure.is-expanded').count(),0,'Saving a step collapses every creation summary, including unchanged sections');
+  assert.equal(await schedule.locator('.workspace-disclosure__count').innerText(),'5 days a week');
+  await toggle().focus();await page.keyboard.press('Enter');
+  assert.equal(await toggle().getAttribute('aria-expanded'),'true');
+  await page.keyboard.press('Space');assert.equal(await toggle().getAttribute('aria-expanded'),'false');
+  await editor.locator('#alarm-section-events .workspace-disclosure__toggle').click();
+  assert.ok(await editor.locator('.alarm-rule__person').first().isVisible());
+  await editor.locator('#alarm-section-events .workspace-disclosure__toggle').click();
+  await editor.locator('#alarm-section-cameras .workspace-disclosure__toggle').click();
+  assert.ok(await editor.locator('.camera-applied').isVisible());
+  await editor.locator('#alarm-section-cameras .workspace-disclosure__toggle').click();
+  await page.getByRole('button',{name:'Cancel',exact:true}).click();
+  await page.getByRole('dialog',{name:'Unsaved changes',exact:true}).getByRole('button',{name:'Discard changes',exact:true}).click();
+  await page.getByRole('tab',{name:/^Exceptions/}).click();
+  await page.getByRole('button',{name:'New exception',exact:true}).click();
+  await page.getByRole('textbox',{name:'Exception name',exact:true}).fill('Compact holiday');
+  await page.evaluate(async()=>{
+    const {WORKSPACE_EXCEPTIONS}=await import('/src/data/alarm-workspace.js');
+    sessionStorage.setItem('panasonic-review:v1:/alarm-rules:WorkspaceExceptionEditor:draft',JSON.stringify({...WORKSPACE_EXCEPTIONS[0],id:undefined,name:'Compact holiday'}));
+  });
+  await page.reload();
+  const exception=page.locator('.workspace-exception-editor');await exception.waitFor();
+  const hours=exception.locator('#exception-summary-hours');
+  assert.equal(await hours.locator('.workspace-disclosure__toggle').getAttribute('aria-expanded'),'false');
+  assert.ok((await hours.locator('.workspace-disclosure__count').innerText()).includes('4 time ranges'));
+  const assign=await exception.getByRole('button',{name:/Assign rules/}).boundingBox(),bottom=await exception.locator('.alarm-rule__footer').boundingBox();
+  assert.ok(assign.y+assign.height<=bottom.y);
+  await hours.locator('img').evaluateAll(nodes=>Promise.all(nodes.map(n=>n.decode())));
+  const header=await hours.locator('.workspace-disclosure__header').boundingBox();
+  for(const selector of ['.workspace-disclosure__chevron','.workspace-disclosure__edit']){
+    const box=await hours.locator(selector).boundingBox();assert.ok(box.x+box.width<=header.x+header.width,selector+' fits inside header');
+  }
+  await page.screenshot({path:'/tmp/compact-new-exception.png'});
+  await hours.locator('.workspace-disclosure__toggle').click();
+  assert.ok(await hours.locator('.workspace-exception-timeline').isVisible());
+  assert.ok(await hours.getByText('10:00 AM → 12:00 PM',{exact:true}).isVisible());
+  await exception.getByRole('button',{name:/Assign rules/}).click();
+  const picker=page.getByRole('dialog',{name:'Select affected rules',exact:true});
+  await picker.locator('.workspace-assignment').filter({hasText:'After hours'}).click();
+  await picker.getByRole('button',{name:'Assign (1)',exact:true}).click();
+  await picker.waitFor({state:'detached'});
+  assert.equal(await exception.locator('.workspace-disclosure.is-expanded').count(),0,'Assigning rules collapses the existing dates summary too');
+  await hours.locator('.workspace-disclosure__toggle').click();
+  await exception.locator('#exception-summary-rules .workspace-disclosure__toggle').click();
+  await exception.getByRole('button',{name:'Edit affected rules',exact:true}).click();
+  await picker.getByRole('button',{name:'Assign (1)',exact:true}).click();
+  await picker.waitFor({state:'detached'});
+  assert.equal(await exception.locator('.workspace-disclosure.is-expanded').count(),0,'Saving unchanged assignments also collapses every summary');
+  assert.deepEqual(errors,[]);
+  console.log('PASS: compact creation summaries, visible optional actions, weekly day count, expand/collapse keyboard, separate editing, re-collapse after save, and exception details.');
+} finally {await browser.close();}

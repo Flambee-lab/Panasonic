@@ -1,4 +1,5 @@
 import { exceptionPresentation, exceptionTimeZone } from "../utils/exceptionPresentation";
+import { exceptionDates, exceptionHours, exceptionRecurrence } from "../data/alarm-workspace";
 
 function rankOf(item, index) {
   const span = item.type === "temporary" ? 400 : (item.dates ?? []).length <= 1 ? 300 : 200;
@@ -51,9 +52,10 @@ export default function ExceptionList({ items, onCreate, onEdit, onRemove, onSha
       </div>
       <div className="exception-list__table">
         <div className="exception-list__head">
-          <span>Name & type</span>
-          <span>Dates & recurrence</span>
-          <span>Applied behavior</span>
+          <span>Name</span>
+          <span>Dates</span>
+          <span>Time ranges</span>
+          <span>Recurrence</span>
         </div>
         {rows.map((item) => {
           const row = exceptionPresentation(item, { timeZone: exceptionTimeZone(zone) });
@@ -62,16 +64,16 @@ export default function ExceptionList({ items, onCreate, onEdit, onRemove, onSha
             <div className="exception-list__cells">
               <p className="exception-list__name">
                 <strong>{row.name}</strong>
-                <span>{row.type}</span>
+
                 {item.status && item.status !== "Applies" ? <em>{item.status}</em> : null}
               </p>
               <p className="exception-list__dates">
-                <span>{row.date}</span>
-                <em>{row.recurrence}</em>
+                {exceptionDates(item).split(' · ').map(line=><span key={line}>{line}</span>)}
               </p>
               <p className="exception-list__hours">
-                {row.behavior.map((line, index) => <span key={index}>{line}</span>)}
+                {(item.type==='hours'?exceptionHours(item):row.behavior).map((line, index) => <span key={index}>{line}</span>)}
               </p>
+              <p className="exception-list__recurrence">{exceptionRecurrence(item)}</p>
             </div>
             <div className="exception-list__tools">
               <button

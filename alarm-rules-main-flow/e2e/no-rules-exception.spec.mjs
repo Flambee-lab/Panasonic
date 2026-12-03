@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const browser=await chromium.launch();
+try {
+ const page=await browser.newPage({viewport:{width:1366,height:900}}),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(`${process.env.BASE_URL||'http://localhost:5173'}/alarm-rules?section=exceptions`);
+ await page.evaluate(()=>sessionStorage.setItem('panasonic-review:v1:/alarm-rules:AlarmRulesAccess:workspaceRules:v3','[]'));
+ await page.reload();
+ await page.getByRole('button',{name:'New exception',exact:true}).click();
+ const editor=page.locator('.workspace-exception-editor'),link=editor.getByRole('button',{name:'go to Alarm Rules',exact:true});
+ assert.ok(await editor.locator('.workspace-no-rules__title').isVisible());
+ assert.equal(await editor.getByRole('button',{name:/Assign rules/}).count(),0);
+ await link.click();
+ assert.equal(await page.getByRole('tab',{name:/^Rules/}).getAttribute('aria-selected'),'true');
+ assert.equal(await page.getByRole('dialog').count(),0);
+ await page.getByRole('tab',{name:/^Exceptions/}).click();
+ await page.getByRole('button',{name:'New exception',exact:true}).click();
+ await editor.getByRole('textbox',{name:'Exception name',exact:true}).fill('Holiday without rules');
+ await link.click();
+ assert.ok(await editor.getByRole('alert').filter({hasText:'Choose dates'}).isVisible());
+ assert.equal(await page.getByRole('dialog').count(),0);
+ await page.evaluate(async()=>{
+ const {WORKSPACE_EXCEPTIONS}=await import('/src/data/alarm-workspace.js');
+ sessionStorage.setItem('panasonic-review:v1:/alarm-rules:WorkspaceExceptionEditor:draft',JSON.stringify({...WORKSPACE_EXCEPTIONS[0],id:undefined,name:'Holiday without rules'}));
+ });
+ await page.reload();await link.click();
+ const guard=page.getByRole('dialog',{name:'Save exception before leaving?',exact:true});
+ await guard.getByRole('button',{name:'Stay here',exact:true}).click();
+ assert.equal(await editor.getByRole('textbox',{name:'Exception name',exact:true}).inputValue(),'Holiday without rules');
+ await link.click();await page.keyboard.press('Escape');assert.equal(await guard.count(),0);
+ await link.click();await page.screenshot({path:'/tmp/no-rules-save-before-leaving.png'});
+ await guard.getByRole('button',{name:'Save & go to Alarm Rules',exact:true}).click();
+ assert.equal(await page.getByRole('tab',{name:/^Rules/}).getAttribute('aria-selected'),'true');
+ await page.getByRole('tab',{name:/^Exceptions/}).click();
+ assert.ok(await page.getByRole('button',{name:'Edit Holiday without rules',exact:true}).isVisible());
+ await page.getByRole('tab',{name:/^Rules/}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();
+ await page.getByRole('button',{name:/Add exceptions/}).click();await page.getByRole('button',{name:'Use existing exception',exact:true}).click();
+ await page.getByRole('checkbox',{name:'Holiday without rules',exact:true}).waitFor();
+ assert.deepEqual(errors,[]);
+ console.log('PASS: no-rules state, untouched navigation, incomplete validation, Stay/Escape preserve draft, save before navigation, saved exception reusable from a new rule.');
+}finally{await browser.close();}

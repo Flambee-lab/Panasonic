@@ -13,10 +13,10 @@ const DAY_OPTIONS = [
   ["Sunday", "Sun"],
 ];
 
-export default function TimeRangeDialog({ start, end, days, onClose, onApply, editing = false, onRemove }) {
+export default function TimeRangeDialog({ start, end, days, onClose, onApply, editing = false, onRemove, repeat = true }) {
   useReviewScope("TimeRangeDialog");
   const titleId = useId();
-  const endMinuteRef = useRef(null);
+  const startHourRef = useRef(null);
   const initialStart = toParts(start);
   const initialEnd = toParts(end);
   const [startHour, setStartHour] = useReviewState("TimeRangeDialog:startHour", initialStart.hour);
@@ -28,18 +28,21 @@ export default function TimeRangeDialog({ start, end, days, onClose, onApply, ed
   const [selected, setSelected] = useReviewState("TimeRangeDialog:selected", days);
 
   useEffect(() => {
-    endMinuteRef.current?.focus();
-    endMinuteRef.current?.select();
-  }, []);
+    if (!editing) return;
+    const input = startHourRef.current;
+    input?.focus({ preventScroll: true });
+    input?.setSelectionRange(input.value.length, input.value.length);
+  }, [editing]);
 
   const nextStart = fromParts(startHour, startMinute, startPeriod);
   const rawEnd = fromParts(endHour, endMinute, endPeriod);
-  const nextEnd = rawEnd === 0 ? 1440 : rawEnd;
-  const hasDays = Object.values(selected).some(Boolean);
   const hasTimes = nextStart !== null && rawEnd !== null;
+  const overnight = hasTimes && rawEnd !== 0 && rawEnd < nextStart;
+  const nextEnd = rawEnd === 0 ? 1440 : overnight ? rawEnd + 1440 : rawEnd;
+  const hasDays = Object.values(selected).some(Boolean);
   const valid = hasTimes && nextEnd > nextStart && hasDays;
   const message = !hasTimes ? "Enter a valid start and end time."
-    : nextEnd <= nextStart ? "End time must be after start time. For overnight hours, add a range on each day."
+    : nextEnd <= nextStart ? "Start and end times must be different."
     : !hasDays ? "Select at least one day." : "";
 
   return (
@@ -53,29 +56,38 @@ export default function TimeRangeDialog({ start, end, days, onClose, onApply, ed
           </button>
         </header>
         <div className="range-dialog__body">
-          <div className="range-dialog__times">
-            <TimeField
-              label="Start time"
-              hour={startHour}
-              minute={startMinute}
-              period={startPeriod}
-              onHour={setStartHour}
-              onMinute={setStartMinute}
-              onPeriod={setStartPeriod}
-            />
-            <img className="range-dialog__arrow" src="/assets/alarm-rules/schedule/range/arrow.svg" alt="" />
-            <TimeField
-              label="End time"
-              hour={endHour}
-              minute={endMinute}
-              period={endPeriod}
-              onHour={setEndHour}
-              onMinute={setEndMinute}
-              onPeriod={setEndPeriod}
-              minuteRef={endMinuteRef}
-            />
+          <div className="range-dialog__time-group">
+            <div className="range-dialog__times">
+              <TimeField
+                label="Start time"
+                hourRef={startHourRef}
+                openHourOnMount={!editing}
+                hour={startHour}
+                minute={startMinute}
+                period={startPeriod}
+                onHour={setStartHour}
+                onMinute={setStartMinute}
+                onPeriod={setStartPeriod}
+              />
+              <img className="range-dialog__arrow" src="/assets/alarm-rules/schedule/range/arrow.svg" alt="" />
+              <TimeField
+                label="End time"
+                hour={endHour}
+                minute={endMinute}
+                period={endPeriod}
+                onHour={setEndHour}
+                onMinute={setEndMinute}
+                onPeriod={setEndPeriod}
+              />
+            </div>
+            {overnight ? (
+              <div className="range-dialog__info" role="status">
+                <img src="/assets/alarm-rules/schedule/range/info.svg" alt="" />
+                <p>The {Math.floor(rawEnd / 60)}:{String(rawEnd % 60).padStart(2, "0")} hs after midnight will be added to the following day.</p>
+              </div>
+            ) : null}
           </div>
-          <div className="range-dialog__repeat">
+          {repeat ? <div className="range-dialog__repeat">
             <p>Repeat range on...</p>
             <div className="range-dialog__days">
               {DAY_OPTIONS.map(([id, label]) => (
@@ -98,7 +110,7 @@ export default function TimeRangeDialog({ start, end, days, onClose, onApply, ed
                 </button>
               ))}
             </div>
-          </div>
+          </div> : null}
           {message ? <p className="range-dialog__validation" role="status">{message}</p> : null}
         </div>
         <footer className="range-dialog__footer">
@@ -117,7 +129,7 @@ export default function TimeRangeDialog({ start, end, days, onClose, onApply, ed
               })
             }
           >
-            {editing ? "Save" : "Add new time range"}
+            {editing ? "Save" : overnight ? "Add new time range" : "Add time range"}
           </button>
         </footer>
       </section>

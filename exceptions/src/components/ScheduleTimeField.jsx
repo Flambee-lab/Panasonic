@@ -25,7 +25,7 @@ function setRef(ref, node) {
 export function TimeField({
   label, hour, minute, period, onHour, onMinute, onPeriod,
   minuteRef, hourRef, onParts, invalid = false, describedBy,
-  autoFocus = false, showLabel = true,
+  autoFocus = false, showLabel = true, openHourOnMount = false,
 }) {
   const ownerId = useId();
   const fieldRef = useRef(null);
@@ -99,6 +99,14 @@ export function TimeField({
     localHour.current?.focus();
     localHour.current?.select();
   }, [autoFocus]);
+
+  useEffect(() => {
+    if (!openHourOnMount) return;
+    const input = localHour.current;
+    input?.focus({ preventScroll: true });
+    input?.setSelectionRange(input.value.length, input.value.length);
+    openMenu("hour");
+  }, [openHourOnMount]);
 
   const stepTime = (event, amount) => {
     if (!["ArrowUp", "ArrowDown"].includes(event.key) || event.altKey || event.ctrlKey || event.metaKey) return;

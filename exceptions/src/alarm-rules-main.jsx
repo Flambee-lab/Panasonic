@@ -5,6 +5,7 @@ import "./styles/new-alarm-rule.css";
 import "./styles/live-events.css";
 import "./styles/b2-manager.css";
 import "./styles/new-exception-flow.css";
+import "../../shared/styles/alarm-sheet-layout.css";
 
 const rootEl = document.getElementById("alarm-rules-root");
 

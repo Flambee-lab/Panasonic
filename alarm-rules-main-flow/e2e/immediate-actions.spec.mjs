@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const browser=await chromium.launch();
+try {
+ const page=await browser.newPage({viewport:{width:1366,height:900}}),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const base=process.env.BASE_URL||'http://localhost:5173';
+ await page.goto(`${base}/alarm-rules?section=rules`);
+ const toggle=()=>page.getByRole('switch',{name:'After hours',exact:true});
+ await toggle().click();assert.equal(await toggle().getAttribute('aria-checked'),'false');
+ await page.getByRole('status').filter({hasText:'“After hours” turned off.'}).waitFor();
+ assert.equal(await page.locator('.alarm-workspace__footer').count(),0);
+ await page.reload();assert.equal(await toggle().getAttribute('aria-checked'),'false');
+ await toggle().click();await page.getByRole('status').filter({hasText:'“After hours” turned on.'}).waitFor();
+ const remove=async(name,kind)=>{
+  await page.getByRole('button',{name:`Delete ${name}`,exact:true}).click();
+  const guard=page.getByRole('dialog',{name:kind==='rule'?'Delete alarm rule?':'Delete exception?',exact:true});
+  assert.equal(await guard.getByText(/when you save changes/).count(),0);
+  await guard.getByRole('button',{name:'Delete',exact:true}).click();
+  return page.locator('.workspace-toast').filter({hasText:`“${name}” deleted.`});
+ };
+ let toast=await remove('After hours','rule');
+ assert.equal(await page.locator('[data-rule-id="after-hours"]').count(),0);
+ await toast.getByRole('button',{name:'Undo',exact:true}).click();
+ assert.equal(await toggle().getAttribute('aria-checked'),'true');
+ await toggle().click();
+ toast=await remove('After hours','rule');
+ await toast.getByRole('button',{name:'Undo',exact:true}).click();
+ assert.equal(await toggle().getAttribute('aria-checked'),'false');
+ await page.getByRole('tab',{name:/^Exceptions/}).click();
+ toast=await remove('Christmas hours','exception');
+ assert.equal(await page.locator('[data-exception-id="christmas"]').count(),0);
+ await toast.getByRole('button',{name:'Undo',exact:true}).click();
+ assert.ok(await page.getByRole('button',{name:'View 2 rules using Christmas hours',exact:true}).isVisible());
+ await page.getByRole('tab',{name:/^Rules/}).click();
+ await page.getByRole('button',{name:'Edit After hours',exact:true}).click();
+ assert.ok((await page.locator('#alarm-section-exceptions').innerText()).includes('Christmas hours'));
+ await page.getByRole('button',{name:'Cancel',exact:true}).click();
+ // Deletion undo remains available independently of later toggle notifications.
+ toast=await remove('After hours','rule');
+ await page.getByRole('switch',{name:'Midday lunch hours',exact:true}).click();
+ await toast.getByRole('button',{name:'Undo',exact:true}).click();
+ assert.equal(await page.getByRole('switch',{name:'Midday lunch hours',exact:true}).getAttribute('aria-checked'),'false');
+ // Real elapsed time checks both CSS progress and the dismissal timer.
+ toast=await remove('After hours','rule');
+ const bar=toast.locator('.workspace-toast__progress>span');
+ await page.waitForTimeout(700);
+ const scale=()=>bar.evaluate(n=>new DOMMatrix(getComputedStyle(n).transform).a);
+ assert.ok(await scale()<0.99);
+ await toast.hover();
+ const pausedScale=await scale();await page.waitForTimeout(8500);
+ assert.ok(await toast.isVisible());assert.ok(Math.abs(await scale()-pausedScale)<0.015);
+ await toast.getByRole('button',{name:'Undo',exact:true}).focus();
+ await page.mouse.move(0,0);await page.waitForTimeout(500);
+ assert.equal(await bar.evaluate(n=>getComputedStyle(n).animationPlayState),'paused');
+ await page.screenshot({path:'/tmp/delete-undo-progress.png'});
+ await page.getByRole('tab',{name:/^Rules/}).focus();
+ await toast.waitFor({state:'detached',timeout:10000});
+ assert.equal(await page.locator('[data-rule-id="after-hours"]').count(),0);
+ await page.getByRole('button',{name:'Back to Live Events',exact:true}).click();
+ assert.equal(await page.getByRole('dialog').count(),0);
+ assert.deepEqual(errors,[]);
+ console.log('PASS: immediate persistent toggles, no list Save/Discard, rule On/Off restoration, exception assignment restoration, independent Undo, 8-second progress/timeout, hover and keyboard pause, no exit save guard.');
+}finally{await browser.close();}

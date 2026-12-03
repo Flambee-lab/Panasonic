@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {cameraMatchesCapabilities} from '../../shared/utils/camera-capability-filters.js';
+assert.equal(cameraMatchesCapabilities({unsupported:['people']},['people'],[]),false);
+assert.equal(cameraMatchesCapabilities({unsupported:['people']},['people','vehicles'],[]),true);
+assert.equal(cameraMatchesCapabilities({unsupported:['sound']},['people'],['sound']),false);
+const browser=await chromium.launch();try {
+ const page=await browser.newPage({viewport:{width:1366,height:768}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(`${process.env.BASE_URL||'http://127.0.0.1:5173'}/alarm-rules`);await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();await page.getByRole('button',{name:/Add cameras/}).click();await page.waitForTimeout(500);
+ const sheet=page.locator('.camera-sheet'),objects=sheet.getByRole('button',{name:'Filter cameras by Objects',exact:true}),events=sheet.getByRole('button',{name:'Filter cameras by Events',exact:true});
+ await objects.click();let menu=sheet.getByRole('listbox',{name:'Objects',exact:true});
+ assert.deepEqual(await menu.getByRole('option').allTextContents(),['Face','People','Vehicle','Others','LPR']);
+ const trigger=await objects.boundingBox(),popup=await menu.boundingBox();assert.ok(popup.y>=trigger.y+trigger.height);assert.ok(popup.x>=0&&popup.x+popup.width<=1366);
+ await menu.getByRole('option',{name:'Face',exact:true}).click();await menu.getByRole('option',{name:'People',exact:true}).click();assert.equal(await menu.locator('[aria-selected="true"]').count(),2);
+ await sheet.screenshot({path:'/tmp/panasonic-camera-objects-menu.png'});
+ await events.click();assert.equal(await menu.count(),0);menu=sheet.getByRole('listbox',{name:'Events',exact:true});
+ assert.deepEqual(await menu.getByRole('option').allTextContents(),['Face','People','Vehicle','AI Free Text','LPR','Sound','AI-VMD','AI Scene change','Extension app.event','VCA','Access control']);
+ assert.equal(await menu.getByRole('option',{name:'Face',exact:true}).getAttribute('aria-selected'),'false');
+ await menu.getByRole('option',{name:'Sound',exact:true}).click();await menu.getByRole('option',{name:'AI-VMD',exact:true}).click();assert.equal(await menu.locator('[aria-selected="true"]').count(),2);
+ assert.ok(await menu.locator('img').evaluateAll(nodes=>nodes.every(n=>n.complete&&n.naturalWidth>0)));
+ assert.ok(await menu.locator('.camera-capability__icon').evaluateAll(nodes=>nodes.every(n=>n.getBoundingClientRect().width===16&&n.getBoundingClientRect().height===16)));
+ await sheet.screenshot({path:'/tmp/panasonic-camera-events-menu.png'});
+ await page.keyboard.press('Escape');assert.equal(await menu.count(),0);assert.ok(await sheet.isVisible());
+ await events.focus();await page.keyboard.press('ArrowDown');await menu.waitFor();assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('role')),'option');await page.keyboard.press('End');assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Access control');await page.keyboard.press('Escape');
+ await objects.click();await sheet.locator('h2').click();assert.equal(await sheet.getByRole('listbox').count(),0);
+ await sheet.getByRole('button',{name:'Clear filters',exact:true}).click();
+ await sheet.locator('.camera-transfer__unassigned .camera-sheet__row:not(:disabled)').first().click();
+ await sheet.getByRole('button',{name:'Add selected',exact:true}).click();
+ const all=sheet.getByRole('region',{name:'Assigned cameras',exact:true}).getByRole('button',{name:/^Select all/});const label=await all.locator('.camera-sheet__all-label').boundingBox(),count=await all.locator('.camera-sheet__all-count').boundingBox(),box=await all.boundingBox();assert.ok(count.x>label.x+label.width);assert.ok(Math.abs(box.x+box.width-count.x-count.width-16)<1);
+ assert.deepEqual(errors,[]);console.log('✓ Exact Objects/Events lists, independent multi-selection, compact anchored menus, original icons, outside/Escape/keyboard controls and right-aligned Select all count.');
+}finally{await browser.close();}

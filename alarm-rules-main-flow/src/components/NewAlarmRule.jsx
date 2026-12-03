@@ -1,17 +1,24 @@
+import { activeRuleSection } from "../../../shared/utils/active-rule-section";
 import { useReviewState, useReviewScope, useReviewScroll } from "../hooks/useReviewSession";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { CAMERAS } from "../data/alarm-cameras";
+import { CAMERAS, CAMERA_GROUPS } from "../data/alarm-cameras";
+import { ExpandableSummarySection } from "./AlarmWorkspaceParts";
 import EventTypesSheet, { EVENT_TYPES, ICONS } from "./EventTypesSheet";
 import AppliedCameras from "./AppliedCameras";
+import CameraSupportNotice from "./CameraSupportNotice";
+import {cameraSupport} from "../utils/cameraSupport";
 import CameraSheet from "./CameraSheet";
 import SummaryExceptions from "./SummaryExceptions";
 import ExceptionSheet from "./ExceptionSheet";
 import RuleGuard from "./RuleGuard";
+import UnsavedChangesDialog from "./UnsavedChangesDialog";
+import WorkspaceNameField, { WorkspaceSectionMark } from "./WorkspaceNameField";
+import { WORKSPACE_ZONE } from "../data/alarm-workspace";
 import ScheduleSheet from "./ScheduleSheet";
 import { PEOPLE } from "./PeoplePickerSheet";
 
 const WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-const HOURS = ["12:00 AM", "2:00 AM", "4:00 AM", "6:00 AM", "8:00 AM", "10:00 AM", "12:00 PM", "2:00 PM", "4:00 PM", "6:00 PM", "8:00 PM", "10:00 PM"];
+const HOURS = ["12 AM", "2 AM", "4 AM", "6 AM", "8 AM", "10 AM", "12 PM", "2 PM", "4 PM", "6 PM", "8 PM", "10 PM"];
 const DAY_MINUTES = 1440;
 
 function clockPoint(minutes) {
@@ -58,7 +65,7 @@ const ADD_ROWS = [
     id: "schedules",
     label: "Schedules",
     action: "Add schedule",
-    hint: "Set when alarms appear, or choose to show alarms at all times.",
+    hint: "Set when alarms appear. Without a schedule, alarms appear at all times",
   },
   {
     id: "exceptions",
@@ -107,7 +114,7 @@ function draftKey(draft) {
   });
 }
 
-export default function NewAlarmRule({ initial = null, rules = [], onClose, onCreate, onDelete }) {
+export default function NewAlarmRule({ initial = null, rules = [], exceptionCatalog = [], onClose, onCreate, onDelete, reviewCase = null }) {
   useReviewScope("NewAlarmRule");
   const nameRef = useRef(null);
   const bodyRef = useRef(null);
@@ -115,25 +122,30 @@ export default function NewAlarmRule({ initial = null, rules = [], onClose, onCr
   const [returnSection, setReturnSection] = useState(null);
   const [scrolled, setScrolled] = useState(false);
   const [name, setName] = useReviewState("NewAlarmRule:name", initial?.name ?? "");
-  const [eventsOpen, setEventsOpen] = useReviewState("NewAlarmRule:eventsOpen", false);
+  const [eventsOpen, setEventsOpen] = useReviewState("NewAlarmRule:eventsOpen", reviewCase?.openEvents ?? false);
   const [scheduleOpen, setScheduleOpen] = useReviewState("NewAlarmRule:scheduleOpen", false);
   const [camerasOpen, setCamerasOpen] = useReviewState("NewAlarmRule:camerasOpen", false);
   const events = useSheet(eventsOpen);
   const schedule = useSheet(scheduleOpen);
   const cameras = useSheet(camerasOpen);
+  const [summaryRevision, setSummaryRevision] = useState(0);
+  const [supportNotice, setSupportNotice] = useState(false);
   const [savedCameraIds, setSavedCameraIds] = useReviewState("NewAlarmRule:savedCameraIds", initial?.cameraIds ?? []);
-  const [exceptionsOpen, setExceptionsOpen] = useReviewState("NewAlarmRule:exceptionsOpen", false);
+  const [exceptionsOpen, setExceptionsOpen] = useReviewState("NewAlarmRule:exceptionsOpen", reviewCase?.openExceptions ?? false);
   const exceptions = useSheet(exceptionsOpen);
-  const [exceptionDraft, setExceptionDraft] = useReviewState("NewAlarmRule:exceptionDraft", null);
-  const [exceptionLibrary, setExceptionLibrary] = useReviewState("NewAlarmRule:exceptionLibrary", false);
+  const [exceptionDraft, setExceptionDraft] = useReviewState("NewAlarmRule:exceptionDraft", reviewCase?.newException ? {} : null);
+  const [exceptionLibrary, setExceptionLibrary] = useReviewState("NewAlarmRule:exceptionLibrary", reviewCase?.existingLibrary ?? false);
   const [savedExceptions, setSavedExceptions] = useReviewState("NewAlarmRule:savedExceptions", initial?.exceptions ?? []);
   const [selectedEventTypeIds, setEventTypeIds] = useReviewState("NewAlarmRule:eventTypeIds", initial?.eventTypeIds ?? []);
-  const eventTypeIds = useMemo(() => selectedEventTypeIds.filter((id) => id === "people"), [selectedEventTypeIds]);
+  const eventTypeIds = useMemo(() => selectedEventTypeIds.filter((id) => EVENT_TYPES.some(type => type.id === id)), [selectedEventTypeIds]);
   const [savedPeopleIds, setSavedPeopleIds] = useReviewState("NewAlarmRule:savedPeopleIds", initial?.peopleIds ?? []);
   const [peopleExpanded, setPeopleExpanded] = useReviewState("NewAlarmRule:peopleExpanded", false);
   const [savedSchedule, setSavedSchedule] = useReviewState("NewAlarmRule:savedSchedule", initial?.schedule ?? null);
   const [attemptedSave, setAttemptedSave] = useReviewState("NewAlarmRule:attemptedSave", false);
-  const [guard, setGuard] = useReviewState("NewAlarmRule:guard", null);
+  const [guard, setGuard] = useReviewState("NewAlarmRule:guard", reviewCase?.deleteConfirmation ? {kind:"delete"} : null);
+  useEffect(() => {
+    if (guard && !["leave", "delete", "error"].includes(guard.kind)) setGuard(null);
+  }, [guard]);
   const [baseKey] = useState(() =>
     draftKey({
       name: (initial?.name ?? "").trim(),
@@ -149,21 +161,23 @@ export default function NewAlarmRule({ initial = null, rules = [], onClose, onCr
   const schedulesApplied = savedSchedule
     ? Object.values(savedSchedule.ranges).some((list) => list?.length)
     : false;
+  const limitedCameras = CAMERAS.filter(camera => savedCameraIds.includes(camera.id) && cameraSupport(camera, eventTypeIds).limited);
   const savedTypes = EVENT_TYPES.filter((type) => eventTypeIds.includes(type.id));
   const savedPeople = savedPeopleIds
     .map((id) => PEOPLE.find((person) => person.id === id))
     .filter(Boolean);
-  const missingPeople = savedPeopleIds.filter((id) => !PEOPLE.some((person) => person.id === id));
   const fieldErrors = {};
   if (!name.trim()) fieldErrors.name = "Enter a name for this rule.";
-  else if (rules.some((rule) => rule.locked && rule.id !== initial?.id && rule.name.trim().toLowerCase() === name.trim().toLowerCase())) {
-    fieldErrors.name = "This name belongs to a locked rule. Enter a different name.";
+  else if (rules.some((rule) => rule.id !== initial?.id && rule.name.trim().toLowerCase() === name.trim().toLowerCase())) {
+    fieldErrors.name = "Another alarm rule already uses this name. Choose a different name.";
   }
-  if (!eventTypeIds.length) fieldErrors.events = "Choose at least one event type.";
-  if (!initial && !savedSchedule) fieldErrors.schedules = "Add a schedule, or confirm that alarms should appear at all times.";
-  if (!savedCameraIds.length) fieldErrors.cameras = "Choose at least one camera.";
+  if (!eventTypeIds.length) fieldErrors.events = "Select at least one event type.";
+
+  if (!savedCameraIds.length) fieldErrors.cameras = "Select at least one camera or camera group where this alarm rule will apply";
   const invalidExceptions = savedExceptions.filter((item) => item.type === "day" && !(savedSchedule?.ranges?.[item.likeDay] ?? []).length);
   if (invalidExceptions.length) fieldErrors.exceptions = invalidExceptions.map((item) => `${item.likeDay} has no hours. Add hours for that day or edit “${item.name}” to use another day.`).join(" ");
+  const errorOrder = ["name", "events", "cameras", "schedules", "exceptions"];
+  const errorLabels = {name:"Name",events:"Event types",cameras:"Affected cameras",schedules:"Schedules",exceptions:"Exceptions"};
   const visibleErrors = attemptedSave ? fieldErrors : {};
   const fieldError = (id) => visibleErrors[id] ? (
     <p className="alarm-rule__field-error" id={`alarm-error-${id}`} role="alert">{visibleErrors[id]}</p>
@@ -222,60 +236,43 @@ export default function NewAlarmRule({ initial = null, rules = [], onClose, onCr
       name: name.trim(),
       eventTypeIds,
       peopleIds: savedPeople.filter((person) => person).map((person) => person.id),
-      schedule: savedSchedule,
+      schedule: savedSchedule ?? { repeat: "weekly", zone: WORKSPACE_ZONE, ranges: {}, always: true },
       exceptions: savedExceptions,
       cameraIds: savedCameraIds,
     });
     if (result?.ok === false) setGuard({ kind: "error", message: result.message });
   };
 
-  const requestSave = (conflictAck = false) => {
-    setAttemptedSave(true);
-    const firstError = ["name", "events", "schedules", "exceptions", "cameras"].find((id) => fieldErrors[id]);
-    if (firstError) {
-      requestAnimationFrame(() => {
-        const section = document.getElementById(`alarm-section-${firstError}`);
-        const control = firstError === "name" ? nameRef.current : section?.querySelector("button");
-        control?.focus({ preventScroll: true });
-        (section ?? control)?.scrollIntoView({ block: "center" });
-      });
-      return;
-    }
-    if (initial?.revision > 1 && !conflictAck) {
-      setGuard({ kind: "conflict" });
-      return;
-    }
-    const hard = [];
-    const soft = [];
-    if (!schedulesApplied && !savedSchedule) soft.push("There is no schedule, so alarms would appear at all times. Add a schedule, or save anyway to keep it always on.");
-    const blocked = savedCameraIds.filter((id) => {
-      const camera = CAMERAS.find((item) => item.id === id);
-      return (camera?.unsupported ?? []).some((gap) => eventTypeIds.includes(gap));
+  const focusFirstError = () => {
+    const firstError = errorOrder.find(id => fieldErrors[id]);
+    if (!firstError) return false;
+    requestAnimationFrame(() => {
+      scrollToSection(firstError);
+      const section = document.getElementById(`alarm-section-${firstError}`);
+      const control = firstError === "name" ? nameRef.current : section?.querySelector("button");
+      control?.focus({preventScroll:true});
     });
-    if (blocked.length) {
-      soft.push(
-        `${blocked.length} ${blocked.length === 1 ? "camera" : "cameras"} can't run the selected events. Remove them in Affected cameras, or save anyway and they will not trigger.`,
-      );
-    }
-    const duplicate = rules.some(
-      (rule) => rule.id !== initial?.id && rule.name.trim().toLowerCase() === name.trim().toLowerCase(),
-    );
-    if (duplicate) soft.push(`Another rule is already named ${name.trim()}. Rename this one so the list can tell them apart.`);
-    if (missingPeople.length) {
-      soft.push(
-        missingPeople.length === 1
-          ? "1 person on this rule was removed from the registry. Remove them in Event types, or save anyway and that person stays off the rule."
-          : `${missingPeople.length} people on this rule were removed from the registry. Remove them in Event types, or save anyway and they stay off the rule.`,
-      );
-    }
-    if (hard.length || soft.length) {
-      setGuard({ kind: "save", hard, soft });
-      return;
-    }
+    return true;
+  };
+  const completeRequiredFields = () => {
+    setGuard(null);
+    setAttemptedSave(true);
+    focusFirstError();
+  };
+
+  const requestSave = () => {
+    setAttemptedSave(true);
+    if (focusFirstError()) return;
     commit();
   };
   const [sectionId, setSectionId] = useReviewState("NewAlarmRule:sectionId", "name");
-  const sections = [{ id: "name", label: "Name" }, ...ADD_ROWS.map((row) => ({ id: row.id, label: row.label }))];
+  const orderedRows = [ADD_ROWS[0], ADD_ROWS[3], ADD_ROWS[1], ADD_ROWS[2]];
+  const sections = [{ id: "name", label: "Name" }, ...orderedRows.map((row) => ({ id: row.id, label: row.label }))];
+  useEffect(() => {
+    if (!reviewCase?.section || reviewCase.openExceptions) return;
+    const frame = requestAnimationFrame(() => document.getElementById(`alarm-section-${reviewCase.section}`)?.scrollIntoView({block: "center"}));
+    return () => cancelAnimationFrame(frame);
+  }, [reviewCase]);
 
   const syncScroll = (event) => {
     const body = bodyRef.current;
@@ -287,11 +284,17 @@ export default function NewAlarmRule({ initial = null, rules = [], onClose, onCr
     if (!event || returnSection || events.open || schedule.open || cameras.open || exceptions.open) return;
     if (anchorPositionRef.current && Math.abs(body.scrollTop - anchorPositionRef.current.top) < 1) return;
     anchorPositionRef.current = null;
-    const line = body.getBoundingClientRect().top + 60;
-    let current = sections[0]?.id ?? "name";
-    sections.forEach((item) => {
+    const viewport = body.getBoundingClientRect();
+    const current = activeRuleSection(sections.flatMap((item) => {
       const node = document.getElementById(`alarm-section-${item.id}`);
-      if (node && node.getBoundingClientRect().top <= line) current = item.id;
+      return node ? [{ id: item.id, top: node.getBoundingClientRect().top }] : [];
+    }), {
+      scrollTop: body.scrollTop,
+      scrollHeight: body.scrollHeight,
+      clientHeight: body.clientHeight,
+      viewportTop: viewport.top,
+      viewportBottom: viewport.bottom,
+      bottomInset: parseFloat(getComputedStyle(body).paddingBottom) || 16,
     });
     setSectionId((value) => (value === current ? value : current));
   };
@@ -343,28 +346,42 @@ export default function NewAlarmRule({ initial = null, rules = [], onClose, onCr
     } else if (row.id === "cameras") setCamerasOpen(true);
   };
 
+  const sectionSummary = (id) => {
+    if (id === "events") return savedTypes.map(type => `${type.title.trim()}${type.id === "people" ? ` · ${savedPeople.length} ${savedPeople.length===1?"person":"people"}` : ""}`).join(" · ");
+    if (id === "cameras") {
+      const groups = CAMERA_GROUPS.filter(group => savedCameraIds.some(id => CAMERAS.find(camera => camera.id === id)?.groupId === group.id));
+      return groups.length ? groups.map(group => group.name).join(", ") : "Selected cameras";
+    }
+    if (id === "schedules") {
+      if (!schedulesApplied) return "At all times";
+      const days = summaryDays(savedSchedule).filter(day => day.ranges.length).length;
+      return days === 7 ? "Every day" : `${days} day${days === 1 ? "" : "s"} a week`;
+    }
+    return savedExceptions.map(item => item.name).join(" · ");
+  };
+  const sectionCount = (id) => {
+    if (id === "events") return `${savedTypes.length} event type${savedTypes.length===1?"":"s"}`;
+    if (id === "cameras") return `${savedCameraIds.length} camera${savedCameraIds.length===1?"":"s"}`;
+    if (id === "exceptions") return `${savedExceptions.length} exception${savedExceptions.length===1?"":"s"}`;
+    return sectionSummary("schedules");
+  };
   const showSection = (row, applied, editLabel, body) => {
     const onEdit = () => openRow(row);
+    if (applied) return <ExpandableSummarySection icon={row.id} key={row.id} id={`alarm-section-${row.id}`} title={row.id === "schedules" ? "Schedule" : row.label} summary={row.id === "schedules" || row.id === "cameras" ? "" : sectionSummary(row.id)} headerNote={row.id === "cameras" && limitedCameras.length ? `${limitedCameras.length} with limited event support` : null} countLabel={sectionCount(row.id)} label={editLabel} onEdit={onEdit} defaultExpanded={Boolean(initial)} collapseOnChange={!initial} resetKey={summaryRevision + JSON.stringify(row.id === "events" ? [eventTypeIds,savedPeopleIds] : row.id === "cameras" ? savedCameraIds : row.id === "schedules" ? savedSchedule : savedExceptions)} className={[initial && sectionId === row.id ? "is-current" : "", visibleErrors[row.id] ? "has-error" : ""].filter(Boolean).join(" ")} bodyClassName={`is-${row.id}`} error={fieldError(row.id)}>{body}</ExpandableSummarySection>;
     return (
-      <section className={`alarm-rule__section${applied ? "" : " is-empty"}${sectionId === row.id ? " is-current" : ""}${visibleErrors[row.id] ? " has-error" : ""}`} id={`alarm-section-${row.id}`} key={row.id} aria-describedby={visibleErrors[row.id] ? `alarm-error-${row.id}` : undefined}>
-        {applied ? <header className="alarm-rule__section-head">
-          <span>{row.label}</span>
-          <button type="button" className="alarm-rule__section-edit" aria-label={editLabel} aria-invalid={Boolean(visibleErrors[row.id])} aria-describedby={visibleErrors[row.id] ? `alarm-error-${row.id}` : undefined} onClick={onEdit}>
-            <img src="/assets/alarm-rules/edit.svg" alt="" />
-          </button>
-        </header> : null}
+      <section className={`alarm-rule__section${applied ? "" : " is-empty"}${initial && sectionId === row.id ? " is-current" : ""}${visibleErrors[row.id] ? " has-error" : ""}`} id={`alarm-section-${row.id}`} key={row.id} aria-describedby={visibleErrors[row.id] ? `alarm-error-${row.id}` : undefined}>
         <div className={`alarm-rule__section-body is-${row.id}${applied ? "" : " is-empty"}`}>
           {applied ? body : (
             <div className="alarm-rule__add-shell">
               <button type="button" className="alarm-rule__add" aria-invalid={Boolean(visibleErrors[row.id])} aria-describedby={visibleErrors[row.id] ? `alarm-error-${row.id}` : undefined} onClick={onEdit}>
-                <span className="alarm-rule__add-icon" aria-hidden="true" />
+                <WorkspaceSectionMark kind={row.id}/><span className="workspace-add-icon" aria-hidden="true"/>
                 <span className="alarm-rule__add-label">{row.action}</span>
                 <span className="alarm-rule__pipe" aria-hidden="true">|</span>
-                <span className="alarm-rule__hint">{row.hint}</span>
+                <span className="alarm-rule__hint" id={visibleErrors[row.id] ? `alarm-error-${row.id}` : undefined} role={visibleErrors[row.id] ? "alert" : undefined}>{visibleErrors[row.id] ?? row.hint.replace(/\.$/, "")}</span>
+                {["schedules","exceptions"].includes(row.id)?<span className="workspace-optional">Optional</span>:null}
               </button>
             </div>
           )}
-          {fieldError(row.id)}
         </div>
       </section>
     );
@@ -382,12 +399,6 @@ export default function NewAlarmRule({ initial = null, rules = [], onClose, onCr
       </button>
       {menuOpen ? (
         <div className="alarm-rule__menu" role="menu">
-          <button type="button" role="menuitem" onClick={() => setMenuOpen(false)}>
-            Option 1
-          </button>
-          <button type="button" role="menuitem" onClick={() => setMenuOpen(false)}>
-            Option 2
-          </button>
           <button
             type="button"
             role="menuitem"
@@ -407,12 +418,12 @@ export default function NewAlarmRule({ initial = null, rules = [], onClose, onCr
   const sheetOpen = eventsOpen || scheduleOpen || camerasOpen || exceptionsOpen;
 
   return (
-    <main className={["alarm-rule", sheetOpen ? "is-behind" : "", scrolled ? "is-scrolled" : "", showActions ? "is-actions" : ""].filter(Boolean).join(" ")}>
-      <div className="alarm-rule__plane">
+    <main className={["alarm-rule", "alarm-rule--workspace", initial ? "is-editing" : "is-creating", sheetOpen ? "is-behind" : "", scrolled ? "is-scrolled" : "", "is-actions"].filter(Boolean).join(" ")}>
+      <div className="alarm-rule__plane" inert={sheetOpen || guard ? true : undefined}>
       <button type="button" className="alarm-rule__close" aria-label="Close" onClick={askLeave}>
-        <img src="/assets/alarm-rules/close.svg" alt="" />
+        <img src="/assets/alarm-rules/workspace/close.svg" alt="" />
       </button>
-      <div className="alarm-rule__chrome" aria-hidden={!scrolled}>
+      <div className="alarm-rule__chrome" aria-hidden={!scrolled} inert={!scrolled ? true : undefined}>
         <span>{initial ? "Edit alarm rule" : "New alarm rule"}</span>
         {kebab}
       </div>
@@ -422,11 +433,11 @@ export default function NewAlarmRule({ initial = null, rules = [], onClose, onCr
           <header className="alarm-rule__header">
             <span className="alarm-rule__mark" aria-hidden="true">
               <span className="alarm-rule__mark-spin">
-                <img src="/assets/alarm-rules/rule-mark.svg" alt="" />
+                <img src="/assets/alarm-rules/sections/alarm-rules.svg" alt="" />
               </span>
             </span>
             <div className="alarm-rule__heading">
-              <h1>{initial ? "Edit alarm rule" : "New alarm rule"}</h1>
+              <h1><span>{initial ? "Edit Alarm Rule" : "New alarm rule"}</span>{initial && name.trim() ? <><span className="workspace-breadcrumb">\</span><strong>{name}</strong></> : null}</h1>
               <p>
                 Choose which events and cameras trigger alarms in Live Events. Then set
                 when those alarms appear using schedules and exceptions.
@@ -436,7 +447,7 @@ export default function NewAlarmRule({ initial = null, rules = [], onClose, onCr
           </header>
 
           <div className="alarm-rule__review">
-              <nav className="alarm-rule__nav" aria-label="Rule sections">
+              {initial ? <nav className="alarm-rule__nav" aria-label="Rule sections">
                 {sections.map((item) => (
                   <button
                     key={item.id}
@@ -449,26 +460,17 @@ export default function NewAlarmRule({ initial = null, rules = [], onClose, onCr
                     }}
                   >
                     {item.label}
+                    {visibleErrors[item.id] ? <><span className="alarm-rule__nav-error" aria-hidden="true"/><span className="sr-only">Needs attention</span></> : null}
                   </button>
                 ))}
-              </nav>
+              </nav> : null}
             <div className="alarm-rule__review-main">
-            <div className="alarm-rule__field-content" id="alarm-section-name">
-            <input
-              ref={nameRef}
-              className={`alarm-rule__name is-review${sectionId === "name" ? " is-current" : ""}`}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="e.g. After hours alerts"
-              aria-label="Name"
-              aria-invalid={Boolean(visibleErrors.name)}
-              aria-describedby={visibleErrors.name ? "alarm-error-name" : undefined}
-              autoFocus
-            />
+            <div className={`alarm-rule__field-content${initial && sectionId === "name" ? " is-current" : ""}`} id="alarm-section-name">
+            <WorkspaceNameField ref={nameRef} label="Rule name" ariaLabel="Name" placeholder="Type a rule name" value={name} onChange={event=>setName(event.target.value)} invalid={Boolean(visibleErrors.name)} describedBy={visibleErrors.name ? "alarm-error-name" : undefined}/>
             {fieldError("name")}
             </div>
 
-          {ADD_ROWS.map((row) =>
+          {orderedRows.map((row) =>
             row.id === "events" && eventsApplied ? (
               showSection(row, true, "Edit event types",
                 <div className="alarm-rule__applied">
@@ -477,7 +479,7 @@ export default function NewAlarmRule({ initial = null, rules = [], onClose, onCr
                       <div className="alarm-rule__applied-lead">
                         <span className="alarm-rule__applied-icon" aria-hidden="true">
                           <img
-                            src={type.id === "people" ? "/assets/alarm-rules/events/people-mark.svg" : ICONS[type.icon]}
+                            src={type.id === "people" ? "/assets/alarm-rules/workspace/people.svg" : ICONS[type.icon]}
                             alt=""
                           />
                         </span>
@@ -488,13 +490,12 @@ export default function NewAlarmRule({ initial = null, rules = [], onClose, onCr
                               <span className="alarm-rule__count"> ({savedPeople.length})</span>
                             ) : null}
                           </strong>
-                          <span>{type.detail}</span>
                         </span>
                       </div>
                       {type.id === "people" && savedPeople.length > 0 ? (
                         <div className="alarm-rule__people">
-                          <div className={`alarm-rule__applied-chips${peopleExpanded && savedPeople.length > 4 ? " is-wrapped" : ""}`}>
-                            {(peopleExpanded ? savedPeople : savedPeople.slice(0, 4)).map((person) => (
+                          <div className={`alarm-rule__applied-chips${peopleExpanded && savedPeople.length > 3 ? " is-wrapped" : ""}`}>
+                            {(peopleExpanded ? savedPeople : savedPeople.slice(0, 3)).map((person) => (
                               <div className="alarm-rule__person" key={person.id}>
                                 <span>{person.name}</span>
                                 <span className="person-card__photo people-chip__photo">
@@ -503,7 +504,7 @@ export default function NewAlarmRule({ initial = null, rules = [], onClose, onCr
                               </div>
                             ))}
                           </div>
-                          {savedPeople.length > 4 ? (
+                          {savedPeople.length > 3 ? (
                             <button
                               type="button"
                               className="alarm-rule__more"
@@ -517,16 +518,6 @@ export default function NewAlarmRule({ initial = null, rules = [], onClose, onCr
                             </button>
                           ) : null}
                         </div>
-                      ) : null}
-                      {type.id === "people" && missingPeople.length ? (
-                        <p className="alarm-rule__warn">
-                          {missingPeople.length === 1
-                            ? "1 person was removed from the registry."
-                            : `${missingPeople.length} people were removed from the registry.`}
-                          <button type="button" onClick={() => setSavedPeopleIds(savedPeople.map((person) => person.id))}>
-                            Remove them
-                          </button>
-                        </p>
                       ) : null}
                     </div>
                   ))}
@@ -543,7 +534,7 @@ export default function NewAlarmRule({ initial = null, rules = [], onClose, onCr
                       <span />
                       <div className="alarm-rule__week-scale">
                         {HOURS.map((hour, index) => (
-                          <span key={hour} style={{ left: `${((index + 0.5) / HOURS.length) * 100}%` }}>
+                          <span key={hour} style={{ left: `${(index / HOURS.length) * 100}%` }}>
                             {hour}
                           </span>
                         ))}
@@ -566,7 +557,7 @@ export default function NewAlarmRule({ initial = null, rules = [], onClose, onCr
                         >
                           <div className="alarm-rule__week-grid" aria-hidden="true">
                             {HOURS.map((hour, index) => (
-                              <span key={hour} style={{ left: `${((index + 0.5) / HOURS.length) * 100}%` }}>
+                              <span key={hour} style={{ left: `${(index / HOURS.length) * 100}%` }}>
                                 <img src="/assets/alarm-rules/schedule/gridline.svg" alt="" />
                               </span>
                             ))}
@@ -599,8 +590,6 @@ export default function NewAlarmRule({ initial = null, rules = [], onClose, onCr
                   zone={savedSchedule?.zone}
                 />
               )
-            ) : row.id === "schedules" && savedSchedule && !schedulesApplied ? (
-              showSection(row, true, "Edit schedules", <div className="alarm-rule__always-on">Always on · Alarms appear at all times.</div>)
             ) : row.id === "cameras" && savedCameraIds.length ? (
               showSection(row, true, "Edit cameras", <AppliedCameras ids={savedCameraIds} eventTypeIds={eventTypeIds} />)
             ) : (
@@ -619,10 +608,10 @@ export default function NewAlarmRule({ initial = null, rules = [], onClose, onCr
         </button>
         <button
           type="button"
-          className="alarm-rule__create"
-          onClick={() => requestSave(false)}
+          className={`alarm-rule__create${Object.keys(fieldErrors).length ? " is-incomplete" : ""}`}
+          onClick={requestSave}
         >
-          {initial ? "Save" : "Create Alarm Rule"}
+          {initial ? "Save changes" : "Create Alarm Rule"}
         </button>
       </footer>
       ) : null}
@@ -631,25 +620,35 @@ export default function NewAlarmRule({ initial = null, rules = [], onClose, onCr
       {events.open ? (
         <EventTypesSheet
           leaving={events.leaving}
+          inert={supportNotice}
           selectedIds={eventTypeIds}
           savedPeopleIds={savedPeopleIds}
           onClose={() => setEventsOpen(false)}
           onSave={(ids, peopleIds) => {
+            setSummaryRevision((revision) => revision + 1);
             setEventTypeIds(ids);
             setSavedPeopleIds(ids.includes("people") ? peopleIds : []);
             setReturnSection("events");
-            setEventsOpen(false);
+            const changed = [...ids].sort().join() !== [...eventTypeIds].sort().join();
+            const hasLimited = CAMERAS.some(camera => savedCameraIds.includes(camera.id) && cameraSupport(camera, ids).limited);
+            if (changed && hasLimited) setSupportNotice(true);
+            else setEventsOpen(false);
           }}
         />
       ) : null}
+
+      {supportNotice ? <CameraSupportNotice ids={savedCameraIds} eventTypeIds={eventTypeIds} onClose={() => {setSupportNotice(false);setEventsOpen(false);}}/> : null}
 
       {cameras.open ? (
         <CameraSheet
           leaving={cameras.leaving}
           initialIds={savedCameraIds}
           eventTypeIds={eventTypeIds}
+          rules={rules}
+          currentRuleId={initial?.id}
           onClose={() => setCamerasOpen(false)}
           onAssign={(ids) => {
+            setSummaryRevision((revision) => revision + 1);
             setSavedCameraIds(ids);
             setReturnSection("cameras");
             setCamerasOpen(false);
@@ -661,6 +660,8 @@ export default function NewAlarmRule({ initial = null, rules = [], onClose, onCr
         <ExceptionSheet
           leaving={exceptions.leaving}
           items={savedExceptions}
+          availableItems={exceptionCatalog}
+          rules={rules}
           zone={savedSchedule?.zone}
           initialDraft={exceptionDraft}
           scheduleRanges={savedSchedule?.ranges ?? null}
@@ -674,6 +675,7 @@ export default function NewAlarmRule({ initial = null, rules = [], onClose, onCr
             setExceptionsOpen(false);
           }}
           onSave={() => {
+            setSummaryRevision((revision) => revision + 1);
             setExceptionDraft(null);
             setReturnSection("exceptions");
             setExceptionsOpen(false);
@@ -688,48 +690,25 @@ export default function NewAlarmRule({ initial = null, rules = [], onClose, onCr
           onClose={() => setScheduleOpen(false)}
           initialZone={savedSchedule?.zone}
           onSave={(schedule) => {
+            setSummaryRevision((revision) => revision + 1);
             setSavedSchedule(schedule);
             setReturnSection("schedules");
             setScheduleOpen(false);
           }}
         />
       ) : null}
-      {guard?.kind === "leave" ? (
-        <RuleGuard
-          title="Discard this rule?"
-          confirmLabel="Discard"
-          cancelLabel="Keep editing"
-          onCancel={() => setGuard(null)}
-          onConfirm={onClose}
-        >
-          <p>The name, events, schedule, exceptions, and cameras in this draft will be lost.</p>
-        </RuleGuard>
-      ) : null}
+      {guard?.kind === "leave" ? <UnsavedChangesDialog canSave={!Object.keys(fieldErrors).length} missingFields={errorOrder.filter(id=>fieldErrors[id]).map(id=>errorLabels[id])} onComplete={completeRequiredFields} onKeep={() => setGuard(null)} onDiscard={onClose} onSave={() => { setGuard(null); requestSave(); }} /> : null}
       {guard?.kind === "delete" ? (
         <RuleGuard
-          title={`Delete ${name.trim() || "this rule"}?`}
-          confirmLabel="Delete"
+          title="Delete alarm rule?"
+          confirmLabel="Delete" destructive
           cancelLabel="Keep it"
           onCancel={() => setGuard(null)}
           onConfirm={onDelete}
         >
           <p>
-            You are about to delete this rule. Are you sure? It leaves the list. Alarms already in Live Events stay.
+            Are you sure you want to delete <strong>“{name.trim() || "this rule"}”</strong>?
           </p>
-        </RuleGuard>
-      ) : null}
-      {guard?.kind === "conflict" ? (
-        <RuleGuard
-          title="This rule changed"
-          confirmLabel="Keep mine"
-          cancelLabel="Discard mine"
-          onCancel={onClose}
-          onConfirm={() => {
-            setGuard(null);
-            requestSave(true);
-          }}
-        >
-          <p>Someone updated this rule while it was open. Keeping yours overwrites that change.</p>
         </RuleGuard>
       ) : null}
       {guard?.kind === "error" ? (
@@ -737,21 +716,7 @@ export default function NewAlarmRule({ initial = null, rules = [], onClose, onCr
           <p>{guard.message}</p>
         </RuleGuard>
       ) : null}
-      {guard?.kind === "save" ? (
-        <RuleGuard
-          title={guard.hard.length ? "This rule can't be saved yet" : "Save with these warnings?"}
-          confirmLabel={guard.hard.length ? "" : initial ? "Save anyway" : "Create anyway"}
-          cancelLabel="Keep editing"
-          onCancel={() => setGuard(null)}
-          onConfirm={guard.hard.length ? undefined : commit}
-        >
-          <ul>
-            {[...guard.hard, ...guard.soft].map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </RuleGuard>
-      ) : null}
+
     </main>
   );
 }

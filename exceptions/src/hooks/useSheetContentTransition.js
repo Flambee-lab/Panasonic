@@ -5,27 +5,6 @@ export default function useSheetContentTransition(view, setView, panelRef, conte
   const transitionRef = useRef(null);
   const animationsRef = useRef([]);
   const mountedRef = useRef(true);
-  const largestHeightRef = useRef(0);
-
-  // Internal screens may grow the sheet, but never shrink its surface.
-  const retainHeight = (panel) => {
-    largestHeightRef.current = Math.max(largestHeightRef.current, panel.offsetHeight);
-    panel.style.minHeight = `min(${largestHeightRef.current}px, calc(100dvh - 24px))`;
-  };
-
-  useLayoutEffect(() => {
-    const panel = panelRef.current;
-    if (panel) retainHeight(panel);
-  });
-
-  useLayoutEffect(() => {
-    const panel = panelRef.current;
-    if (!panel) return;
-    const observer = new ResizeObserver(() => retainHeight(panel));
-    observer.observe(panel);
-    return () => observer.disconnect();
-  }, [panelRef]);
-
   useEffect(() => {
     mountedRef.current = true;
     return () => {

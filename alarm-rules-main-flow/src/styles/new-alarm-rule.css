@@ -1936,13 +1936,7 @@ input {
   line-height: 20px;
 }
 
-.schedule-sheet__day em {
-  color: #e2b15a;
-  font-size: 11px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: 14px;
-}
+
 
 .schedule-sheet__track {
   height: 62px;
@@ -4166,18 +4160,6 @@ input {
   white-space: nowrap;
 }
 
-.camera-applied__row.is-complete {
-  flex-direction: column;
-  gap: 4px;
-}
-
-.camera-applied__all {
-  margin: 0 0 0 32px;
-  color: rgba(255, 255, 255, 0.62);
-  font-size: 13px;
-  line-height: 18px;
-}
-
 .camera-picked {
   position: absolute;
   inset: 0;
@@ -4301,6 +4283,62 @@ input {
   line-height: 20px;
 }
 
+.camera-transfer__assigned.has-error {
+  outline: none;
+}
+
+.camera-transfer__validation {
+  margin: 12px;
+  color: #ff8585;
+  font: 400 13px/20px Inter, sans-serif;
+}
+
+.camera-transfer__assigned .camera-transfer__list.is-empty {
+  display: flex;
+  padding: 16px;
+}
+
+.camera-transfer__empty {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 200px;
+  padding: 68px 24px;
+  border: 1px dashed #454651;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.camera-transfer__empty > .camera-transfer__assigned-count {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+}
+
+.camera-transfer__empty p {
+  max-width: 360px;
+  margin: 0;
+  color: #b5b5c1;
+  font: 400 14px/20px Inter, sans-serif;
+}
+
+.camera-transfer__empty.has-error { border-color: #ff5858; }
+.camera-transfer__empty.has-error p { color: #ff8585; }
+
+.camera-transfer__count-trigger {
+  position: relative;
+  z-index: 3;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+.camera-transfer__count-trigger:focus-visible { outline: 2px solid #828aec; outline-offset: 2px; }
+.camera-transfer__assigned:has(.camera-transfer__count-trigger:hover) .camera-transfer__expand-tooltip,
+.camera-transfer__assigned:has(.camera-transfer__count-trigger:focus) .camera-transfer__expand-tooltip { visibility: hidden; }
+
 .camera-sheet__actions .event-sheet__save {
   width: 120px;
   text-align: center;
@@ -4397,10 +4435,6 @@ input {
   gap: 8px;
 }
 
-.camera-applied__row.is-complete .camera-applied__title {
-  width: 100%;
-}
-
 .camera-applied__camera {
   position: relative;
   display: flex;
@@ -4420,10 +4454,8 @@ input {
 }
 
 .camera-applied__camera img {
-  position: absolute;
-  top: 50%;
-  left: -12px;
-  transform: translateY(-50%);
+  position: static;
+  transform: none;
   display: block;
   flex: none;
   max-width: none;
@@ -4435,6 +4467,19 @@ input {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.camera-applied__more {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.camera-applied__all {
+  grid-column: 1 / -1;
+}
+
+.camera-applied__all span {
+  white-space: normal;
 }
 
 .alarm-rule__stack {
@@ -5447,3 +5492,5 @@ input {
 .camera-sheet__filter-menu button:hover {
   background: rgba(98, 102, 230, 0.22);
 }
+
+.range-dialog__panel:focus{outline:none}

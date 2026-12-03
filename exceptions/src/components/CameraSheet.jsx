@@ -1,3 +1,7 @@
+import CameraSortMenu from "../../../shared/components/CameraSortMenu";
+import { sortCameras } from "../../../shared/utils/camera-sort";
+import CameraCapabilityMenu from "../../../shared/components/CameraCapabilityMenu";
+import { CAMERA_OBJECT_FILTERS, CAMERA_EVENT_FILTERS, cameraMatchesCapabilities } from "../../../shared/utils/camera-capability-filters";
 import { useReviewState, useReviewScope } from "../hooks/useReviewSession";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CAMERA_GROUPS, CAMERAS } from "../data/alarm-cameras";
@@ -33,85 +37,45 @@ function byId(id) {
   return CAMERAS_BY_ID.get(id);
 }
 
-export default function CameraSheet({ initialIds = [], eventTypeIds = [], onClose, onAssign, leaving = false }) {
+export default function CameraSheet({ initialIds = [], eventTypeIds = [], rules = [], currentRuleId = null, onClose, onAssign, leaving = false }) {
   useReviewScope("CameraSheet");
   const titleId = useId();
+  const expandTipId = useId();
+  const collapseTipId = useId();
   const [assigned, setAssigned] = useReviewState("CameraSheet:assigned", initialIds);
   const [query, setQuery] = useReviewState("CameraSheet:query", "");
-  const [view, setView] = useReviewState("CameraSheet:view", "all");
-  const [panelHeight, setPanelHeight] = useReviewState("CameraSheet:fixedHeight", null);
+  const [collapsed, setCollapsed] = useReviewState("CameraSheet:assignedCollapsed", false);
+  const [pendingAdd, setPendingAdd] = useState([]);
+  const [pendingRemove, setPendingRemove] = useState([]);
+  const [sort, setSort] = useState({ field: "name", direction: "asc" });
+  const [announcement, setAnnouncement] = useState("");
   const panelRef = useRef(null);
   const [serverSelection, setServerIds] = useReviewState("CameraSheet:serverId", []);
   const [modelSelection, setModels] = useReviewState("CameraSheet:model", []);
   const [groupSelection, setGroupIds] = useReviewState("CameraSheet:groupId", []);
-  const [scheduleSelection, setScheduleFilters] = useReviewState("CameraSheet:scheduleFilter", []);
+  const [ruleSelection, setRuleFilters] = useReviewState("CameraSheet:alarmRuleFilter", []);
   const serverIds = useMemo(() => selectedValues(serverSelection), [serverSelection]);
   const models = useMemo(() => selectedValues(modelSelection), [modelSelection]);
   const groupIds = useMemo(() => selectedValues(groupSelection), [groupSelection]);
-  const scheduleFilters = useMemo(() => selectedValues(scheduleSelection), [scheduleSelection]);
+  const ruleOptions = useMemo(() => rules.filter(rule => rule.id !== currentRuleId), [rules, currentRuleId]);
+  const ruleFilters = useMemo(() => selectedValues(ruleSelection).filter(id => ruleOptions.some(rule => rule.id === id)), [ruleSelection, ruleOptions]);
+  const matchingRuleCameraIds = useMemo(() => new Set(ruleOptions
+    .filter(rule => ruleFilters.includes(rule.id))
+    .flatMap(rule => rule.cameraIds ?? [])), [ruleOptions, ruleFilters]);
   const [openFilter, setOpenFilter] = useState(null);
+  const [objectCapabilities, setObjectCapabilities] = useReviewState("CameraSheet:objectCapabilities", []);
+  const [capabilities, setCapabilities] = useReviewState("CameraSheet:eventCapabilities", []);
   const [revived, setRevived] = useReviewState("CameraSheet:revived", () => new Set());
   const [report, setReport] = useState(null);
   const [unavailableOpen, setUnavailableOpen] = useReviewState("CameraSheet:unavailableOpen", false);
-  const previousCount = useRef(initialIds.length);
-  const [landed, setLanded] = useState(0);
-  const [removingIds, setRemovingIds] = useState(() => new Set());
-  const removalTimers = useRef(new Map());
-  const previousPositions = useRef(new Map());
-  const reflowAnimations = useRef([]);
-  const assignedRef = useRef(assigned);
-
-  useLayoutEffect(() => { assignedRef.current = assigned; }, [assigned]);
-
-  useEffect(() => () => {
-    removalTimers.current.forEach(timer => window.clearTimeout(timer));
-    reflowAnimations.current.forEach(animation => animation.cancel());
-  }, []);
-
-  useEffect(() => {
-    if (view === "selected" || !removalTimers.current.size) return;
-    removalTimers.current.forEach(timer => window.clearTimeout(timer));
-    removalTimers.current.clear();
-    setRemovingIds(new Set());
-  }, [view]);
-
-  useLayoutEffect(() => {
-    const previous = previousPositions.current;
-    previousPositions.current = new Map();
-    if (!previous.size || view !== "selected" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    reflowAnimations.current.forEach(animation => animation.cancel());
-    reflowAnimations.current = [];
-    panelRef.current?.querySelectorAll("[data-camera-id]:not(.is-removing)").forEach(row => {
-      const old = previous.get(row.dataset.cameraId);
-      if (!old) return;
-      const current = row.getBoundingClientRect();
-      const dx = old.left - current.left;
-      const dy = old.top - current.top;
-      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
-      reflowAnimations.current.push(row.animate([
-        { transform: `translate(${dx}px, ${dy}px)` },
-        { transform: "translate(0, 0)" },
-      ], { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }));
-    });
-  }, [removingIds, view]);
-
-
-  useLayoutEffect(() => {
-    if (!panelHeight && panelRef.current) setPanelHeight(panelRef.current.offsetHeight);
-  }, [panelHeight]);
 
   useEffect(() => {
     const dismiss = (event) => {
-      if (!event.target.closest(".camera-sheet__filter")) setOpenFilter(null);
+      if (!event.target.closest(".camera-sheet__filter, .camera-transfer__sort-wrap, .camera-transfer__sort-menu")) setOpenFilter(null);
     };
     document.addEventListener("pointerdown", dismiss);
     return () => document.removeEventListener("pointerdown", dismiss);
   }, []);
-
-  useEffect(() => {
-    if (assigned.length > previousCount.current) setLanded((tick) => tick + 1);
-    previousCount.current = assigned.length;
-  }, [assigned.length]);
 
   useEffect(() => {
     const onKey = (event) => {
@@ -142,20 +106,20 @@ export default function CameraSheet({ initialIds = [], eventTypeIds = [], onClos
     const pool = serverIds.includes("north")
       ? CAMERAS.filter((camera) => camera.groupId !== "north" || northIds.has(camera.id))
       : CAMERAS;
-    return pool.filter((camera) => {
-      if (text && !camera.name.toLowerCase().includes(text)) return false;
+    const results = pool.filter((camera) => {
+      const group = CAMERA_GROUPS.find(group => group.id === camera.groupId);
+      if (text && !`${camera.name} ${group?.name ?? ""}`.toLowerCase().includes(text)) return false;
+      if (!cameraMatchesCapabilities(camera, objectCapabilities, capabilities)) return false;
       if (serverIds.length && !serverIds.includes(camera.groupId)) return false;
       if (groupIds.length && !groupIds.includes(camera.groupId)) return false;
       if (models.length && !models.includes(camera.model)) return false;
-      const retained = view === "selected" && removingIds.has(camera.id);
-      if (view === "selected" && !assigned.includes(camera.id) && !retained) return false;
-      const assignment = assigned.includes(camera.id) || retained ? "assigned" : "off";
-      if (scheduleFilters.length && !scheduleFilters.includes(assignment)) return false;
+      if (assigned.includes(camera.id)) return false;
+      if (ruleFilters.length && !matchingRuleCameraIds.has(camera.id)) return false;
       return true;
     });
-  }, [assigned, eventTypeIds, groupIds, models, query, removingIds, revived, scheduleFilters, serverIds, view]);
+    return sortCameras(results, sort);
+  }, [assigned, capabilities, objectCapabilities, eventTypeIds, groupIds, models, query, revived, ruleFilters, matchingRuleCameraIds, serverIds, sort]);
 
-  const assignedSet = useMemo(() => new Set(assigned), [assigned]);
   const withGaps = useMemo(
     () => shown.map((camera) => ({ camera, gaps: gapsFor(camera, eventTypeIds) })),
     [eventTypeIds, shown],
@@ -166,50 +130,38 @@ export default function CameraSheet({ initialIds = [], eventTypeIds = [], onClos
   const blockedShown = withGaps.filter(
     (entry) => entry.gaps.length > 0 || (entry.camera.offline && !revived.has(entry.camera.id)),
   );
-  const selectableIds = availableShown.filter(entry => view !== "selected" || !removingIds.has(entry.camera.id)).map(entry => entry.camera.id);
-  const allShown = selectableIds.length > 0 && selectableIds.every((id) => assignedSet.has(id));
-
-  const toggle = (id) => {
-    if (removingIds.has(id)) return;
-    const removing = view === "selected" && assignedSet.has(id);
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (removing && !reducedMotion) {
-      setRemovingIds(current => new Set([...current, id]));
-      const timer = window.setTimeout(() => {
-        removalTimers.current.delete(id);
-        const viewport = panelRef.current?.querySelector(".camera-sheet__body")?.getBoundingClientRect();
-        const positions = new Map();
-        panelRef.current?.querySelectorAll("[data-camera-id]").forEach(row => {
-          const rect = row.getBoundingClientRect();
-          if (viewport && rect.bottom >= viewport.top && rect.top <= viewport.bottom) positions.set(row.dataset.cameraId, rect);
-        });
-        previousPositions.current = positions;
-        setRemovingIds(current => {
-          const next = new Set(current);
-          next.delete(id);
-          return next;
-        });
-        if (!assignedRef.current.length) setView("all");
-      }, 680);
-      removalTimers.current.set(id, timer);
-    } else if (removing && assigned.length === 1) {
-      setView("all");
-    }
-    setAssigned(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
-  };
-
-  const toggleShown = () => {
-    if (allShown && view === "selected") setView("all");
-    setAssigned((current) => {
-      const selectable = new Set(selectableIds);
-      if (allShown) return current.filter((id) => !selectable.has(id));
-      const currentSet = new Set(current);
-      return [...current, ...selectableIds.filter((id) => !currentSet.has(id))];
+  const selectableIds = availableShown.map(entry => entry.camera.id);
+  const selectedAddIds = selectableIds.filter(id => pendingAdd.includes(id));
+  const selectedRemoveIds = assigned.filter(id => pendingRemove.includes(id));
+  const assignedEntries = sortCameras(assigned.map(id => byId(id) ?? {id, name: "Camera no longer available", missing: true}), sort).map(camera => {
+    return {camera, gaps: gapsFor(camera, eventTypeIds)};
+  });
+  // Hidden search results are never transferred by a later Add selected action.
+  useEffect(() => {
+    const visible = new Set(availableShown.map(entry => entry.camera.id));
+    setPendingAdd(current => {
+      const next = current.filter(id => visible.has(id));
+      return next.length === current.length ? current : next;
     });
+  }, [shown, eventTypeIds, revived]);
+
+  const transfer = (direction, all = false) => {
+    if (direction === "add") {
+      const ids = all ? selectableIds : selectedAddIds;
+      if (!ids.length) return;
+      setAssigned(current => [...new Set([...current, ...ids])]);
+      setPendingAdd([]);
+      setAnnouncement(`${ids.length} camera${ids.length === 1 ? "" : "s"} added to Assigned.`);
+    } else {
+      const ids = new Set(all ? assigned : selectedRemoveIds);
+      if (!ids.size) return;
+      setAssigned(current => current.filter(id => !ids.has(id)));
+      setPendingRemove(current => current.filter(id => !ids.has(id)));
+      setAnnouncement(`${ids.size} camera${ids.size === 1 ? "" : "s"} removed from Assigned.`);
+    }
   };
 
-
-  const requestApply = () => {
+  const requestAssign = () => {
     const failed = assigned.map(byId).filter((camera) => camera?.offline && !revived.has(camera.id));
     const kept = assigned.filter((id) => {
       const camera = byId(id);
@@ -223,44 +175,34 @@ export default function CameraSheet({ initialIds = [], eventTypeIds = [], onClos
     onAssign(kept);
   };
 
-  const pressRow = (camera, gaps) => {
+  const renderCameraRow = ({camera, gaps}, side = "unassigned") => {
+    const right = side === "assigned";
+    const on = (right ? pendingRemove : pendingAdd).includes(camera.id);
     const unreachable = camera.offline && !revived.has(camera.id);
-    if ((gaps.length || unreachable) && !assignedSet.has(camera.id)) return;
-    toggle(camera.id);
-  };
-
-  const renderCameraRow = (entry) => {
-    const { camera, gaps } = entry;
-    const on = assignedSet.has(camera.id);
-    const removing = view === "selected" && removingIds.has(camera.id);
     const blocked = gaps.length > 0;
-    const unreachable = camera.offline && !revived.has(camera.id);
-    const quiet = blocked || unreachable;
-    const reason = blocked
-      ? `Does not support: ${gaps.join(", ")}.`
+    const unavailable = blocked || unreachable || camera.missing;
+    const reason = camera.missing ? "Camera no longer available."
+      : blocked ? `Does not support: ${gaps.join(", ")}.`
       : unreachable ? "Camera offline. Cannot connect." : null;
     return (
-      <button
-        type="button"
-        key={camera.id}
-        className={["camera-sheet__row", on ? "is-on" : "", blocked ? "is-blocked" : "", unreachable ? "is-offline" : "", removing ? "is-removing" : ""]
-          .filter(Boolean)
-          .join(" ")}
-        data-camera-id={camera.id}
-        aria-pressed={on}
-        aria-disabled={removing || (quiet && !on) ? true : undefined}
-        onClick={() => pressRow(camera, gaps)}
-      >
-        {quiet ? <span className="camera-sheet__check is-placeholder" aria-hidden="true" /> : <Check on={on} />}
+      <button type="button" key={camera.id}
+        className={["camera-sheet__row", on ? "is-on" : "", blocked ? "is-blocked" : "", unreachable ? "is-offline" : ""].filter(Boolean).join(" ")}
+        data-camera-id={camera.id} aria-pressed={on} disabled={!right && unavailable}
+        aria-disabled={!right && unavailable ? true : undefined}
+        onClick={() => {
+          const update = right ? setPendingRemove : setPendingAdd;
+          update(current => current.includes(camera.id) ? current.filter(id => id !== camera.id) : [...current, camera.id]);
+        }}>
+        {!right && unavailable ? <span className="camera-sheet__check is-placeholder" aria-hidden="true" /> : <Check on={on} />}
         <span className="camera-sheet__row-copy">
-          <span className="camera-sheet__row-name">{camera.name}</span>
-          {removing ? <span className="camera-sheet__removed-label" role="status">Camera removed</span> : reason ? <span className="camera-sheet__row-note" title={reason}>{reason}</span> : null}
+          <span className="camera-sheet__row-name" title={camera.name}>{camera.name}</span>
+          {reason ? <span className="camera-sheet__row-note" title={reason}>{reason}</span> : null}
         </span>
       </button>
     );
   };
 
-  const sheetClass = ["exception-sheet", leaving ? "is-leaving" : ""].filter(Boolean).join(" ");
+  const sheetClass = ["exception-sheet", "camera-sheet", "camera-transfer", leaving ? "is-leaving" : ""].filter(Boolean).join(" ");
 
   return (
     <div className={sheetClass} role="presentation">
@@ -268,23 +210,12 @@ export default function CameraSheet({ initialIds = [], eventTypeIds = [], onClos
       <section
         className="exception-sheet__panel"
         ref={panelRef}
-        style={panelHeight ? { height: panelHeight } : undefined}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
       >
         <header className="event-sheet__header">
-          <div className="event-sheet__intro">
-            <span className="event-sheet__mark" aria-hidden="true">
-              <span className="event-sheet__mark-spin">
-                <img src="/assets/alarm-rules/events/mark.svg" alt="" />
-              </span>
-            </span>
-            <div className="event-sheet__heading">
-              <h2 id={titleId}>Affected cameras</h2>
-              <p>Choose the cameras that can trigger alarms for this rule.</p>
-            </div>
-          </div>
+          <h2 id={titleId}>Assign cameras ({assigned.length})</h2>
           <button type="button" className="event-sheet__close" aria-label="Close" onClick={onClose}>
             <img src="/assets/alarm-rules/events/close.svg" alt="" />
           </button>
@@ -294,12 +225,12 @@ export default function CameraSheet({ initialIds = [], eventTypeIds = [], onClos
             <div className="camera-sheet__search-header">
               <div className="camera-sheet__search">
                 <label>
-                  <img src="/assets/alarm-rules/cameras/search.svg" alt="" />
+                  <img src="/assets/alarm-rules/cameras/search-selection.svg" alt="" />
                   <img src="/assets/alarm-rules/cameras/divider.svg" alt="" />
                   <input
                     value={query}
-                    placeholder="Search for a server or select below"
-                    aria-label="Search for a server or select below"
+                    placeholder="Search or select below"
+                    aria-label="Search cameras"
                     onChange={(event) => {
                       const text = event.target.value;
 
@@ -307,14 +238,15 @@ export default function CameraSheet({ initialIds = [], eventTypeIds = [], onClos
                     }}
                   />
                 </label>
-                {(query || serverIds.length || models.length || groupIds.length || scheduleFilters.length || view === "selected") ? (
+                {(query || serverIds.length || models.length || groupIds.length || ruleFilters.length || capabilities.length || objectCapabilities.length) ? (
                   <button type="button" className="camera-sheet__clear-filters" onClick={() => {
                     setQuery("");
                     setServerIds([]);
                     setModels([]);
                     setGroupIds([]);
-                    setScheduleFilters([]);
-                    setView("all");
+                    setRuleFilters([]);
+                    setCapabilities([]);
+                    setObjectCapabilities([]);
                     setOpenFilter(null);
                   }}>Clear filters</button>
                 ) : null}
@@ -333,11 +265,8 @@ export default function CameraSheet({ initialIds = [], eventTypeIds = [], onClos
                       options: GROUPS.map((group) => ({ id: group.id, label: group.name })),
                     },
                     {
-                      id: "schedule", label: "Schedules", allLabel: "Any schedule", values: scheduleFilters, set: setScheduleFilters,
-                      options: [
-                        { id: "assigned", label: "On this rule" },
-                        { id: "off", label: "Not on this rule" },
-                      ],
+                      id: "alarm-rules", label: "Alarm rules", allLabel: "All alarm rules", values: ruleFilters, set: setRuleFilters,
+                      options: ruleOptions.map(rule => ({ id: rule.id, label: rule.name })),
                     },
                   ].map((filter) => {
                     const label = filter.values.length ? filter.label : filter.allLabel;
@@ -371,7 +300,6 @@ export default function CameraSheet({ initialIds = [], eventTypeIds = [], onClos
                                       ? filter.values.filter((value) => value !== option.id)
                                       : [...filter.values, option.id];
                                     filter.set(next);
-                                    if (filter.id === "schedule" && next.length === 1 && next.includes("off")) setView("all");
                                   }}
                                 >
                                   <Check on={selected} />
@@ -385,71 +313,94 @@ export default function CameraSheet({ initialIds = [], eventTypeIds = [], onClos
                     );
                   })}
                 </div>
+                <div className="camera-sheet__capabilities">
+                  <CameraCapabilityMenu label="Objects" kind="objects" options={CAMERA_OBJECT_FILTERS} selected={objectCapabilities} open={openFilter === "objects"} onToggle={() => setOpenFilter(current => current === "objects" ? null : "objects")} onClose={() => setOpenFilter(null)} onChange={setObjectCapabilities}/>
+                  <CameraCapabilityMenu label="Events" kind="events" options={CAMERA_EVENT_FILTERS} selected={capabilities} open={openFilter === "events"} onToggle={() => setOpenFilter(current => current === "events" ? null : "events")} onClose={() => setOpenFilter(null)} onChange={setCapabilities}/>
+                </div>
               </div>
-                <button
-                  type="button"
-                  className={view === "selected" ? "camera-sheet__chip is-on" : "camera-sheet__chip"}
-                  aria-pressed={view === "selected"}
-                  aria-label={`See selected ${assigned.length}`}
-                  onClick={() => {
-                    const nextView = view === "selected" ? "all" : "selected";
-                    if (nextView === "selected") {
-                      if (scheduleFilters.length === 1 && scheduleFilters.includes("off")) setScheduleFilters([]);
-                    }
-                    setView(nextView);
-                  }}
-                >
-                  <img src="/assets/alarm-rules/cameras/funnel.svg" alt="" />
-                  <em>See selected</em>
-                  <span key={landed} className={landed ? "is-landed" : undefined}>{assigned.length}</span>
-                  {landed ? <i key={`land-${landed}`} /> : null}
-                </button>
             </div>
-            <div className="camera-sheet__scroll">
-              <div className="camera-sheet__grid">
-                <button
-                  type="button"
-                  className="camera-sheet__all"
-                  aria-pressed={allShown}
-                  disabled={selectableIds.length === 0}
-                  onClick={toggleShown}
-                >
-                  <Check on={allShown} />
-                  <span>{allShown ? "Remove all" : "Select all"}</span>
-                  <span className="camera-sheet__all-count">{selectableIds.length}</span>
-                </button>
-                {shown.length === 0 ? (
-                  <p className="camera-sheet__empty">
-                    {view === "selected"
-                      ? assigned.length ? "No selected cameras match these filters." : "No cameras selected yet."
-                      : "No cameras match these filters."}
-                  </p>
-                ) : null}
-                {availableShown.map((entry) => renderCameraRow(entry))}
-                {blockedShown.length > 0 ? (
-                  <>
-                    <button
-                      type="button"
-                      className={unavailableOpen ? "camera-sheet__fold is-open" : "camera-sheet__fold"}
-                      aria-expanded={unavailableOpen}
-                      onClick={() => setUnavailableOpen((open) => !open)}
-                    >
-                      <img src="/assets/alarm-rules/cameras/chevron.svg" alt="" />
-                      Unavailable ({blockedShown.length})
+            <div className={`camera-transfer__workspace${collapsed ? " is-collapsed" : ""}`}>
+              <section className="camera-transfer__pane camera-transfer__unassigned" aria-label="Unassigned cameras">
+                <header className="camera-transfer__pane-header">
+                  <img src="/assets/alarm-rules/cameras/transfer/unassigned.svg" alt="" />
+                  <span>Unassigned</span>
+                </header>
+                <div className="camera-transfer__list">
+                  {shown.length === 0 ? <p className="camera-sheet__empty">{query || serverIds.length || models.length || groupIds.length || ruleFilters.length || capabilities.length || objectCapabilities.length ? "No unassigned cameras match these filters." : "All cameras are assigned."}</p> : null}
+                  <CameraTransferGrid maxColumns={collapsed ? 5 : 3}>
+                    {selectableIds.length ? <button type="button" className="camera-sheet__all"
+                      aria-pressed={selectedAddIds.length === selectableIds.length}
+                      onClick={() => setPendingAdd(selectedAddIds.length === selectableIds.length ? [] : [...selectableIds])}>
+                      <Check on={selectedAddIds.length === selectableIds.length} mixed={selectedAddIds.length > 0 && selectedAddIds.length < selectableIds.length} />
+                      <span className="camera-sheet__all-label">{selectedAddIds.length === selectableIds.length ? "Deselect all" : "Select all"}</span>
+                      <span className="camera-sheet__all-count">({selectableIds.length})</span>
+                    </button> : null}
+                    {availableShown.map(entry => renderCameraRow(entry))}
+                  </CameraTransferGrid>
+                  {blockedShown.length ? <>
+                    <button type="button" className={unavailableOpen ? "camera-sheet__fold is-open" : "camera-sheet__fold"}
+                      aria-expanded={unavailableOpen} onClick={() => setUnavailableOpen(open => !open)}>
+                      <img src="/assets/alarm-rules/cameras/chevron.svg" alt="" />Unavailable ({blockedShown.length})
                     </button>
-                    {unavailableOpen ? blockedShown.map((entry) => renderCameraRow(entry)) : null}
-                  </>
-                ) : null}
+                    {unavailableOpen ? <CameraTransferGrid maxColumns={collapsed ? 5 : 3}>{blockedShown.map(entry => renderCameraRow(entry))}</CameraTransferGrid> : null}
+                  </> : null}
+                </div>
+              </section>
+              <div className="camera-transfer__tools">
+                <CameraSortMenu value={sort} open={openFilter === "sort"}
+                  onToggle={() => setOpenFilter(current => current === "sort" ? null : "sort")}
+                  onClose={() => setOpenFilter(null)} onChange={setSort} />
+                <div className="camera-transfer__moves">
+                  <TransferAction label="Add all shown cameras" icon="add-all" disabled={!selectableIds.length} onClick={() => transfer("add", true)} />
+                  <TransferAction label="Add selected" icon="add" disabled={!selectedAddIds.length} onClick={() => transfer("add")} />
+                  <TransferAction label="Remove selected" icon="remove" disabled={!selectedRemoveIds.length} onClick={() => transfer("remove")} />
+                  <TransferAction label="Remove all assigned cameras" icon="remove-all" disabled={!assigned.length} onClick={() => transfer("remove", true)} />
+                </div>
               </div>
+              <section className="camera-transfer__pane camera-transfer__assigned" aria-label="Assigned cameras">
+                {collapsed ? <header className="camera-transfer__pane-header">
+                  <span className="camera-transfer__expand-icon" aria-hidden="true">
+                    <img src="/assets/alarm-rules/cameras/transfer/expand.svg" alt="" />
+                  </span>
+                </header> : <div className="camera-transfer__collapse-header">
+                  <button type="button" className="camera-transfer__pane-header camera-transfer__collapse-target"
+                    aria-label="Collapse Assigned" aria-expanded="true" aria-describedby={collapseTipId} onClick={() => setCollapsed(true)}>
+                    <img src="/assets/alarm-rules/cameras/transfer/assigned.svg" alt="" />
+                    <span>Assigned</span>
+                    <span className="camera-transfer__collapse-icon" aria-hidden="true">
+                      <img src="/assets/alarm-rules/cameras/transfer/collapse.svg" alt="" />
+                    </span>
+                  </button>
+                  <span className="camera-transfer__collapse-tooltip" id={collapseTipId} role="tooltip">Collapse Assigned</span>
+                </div>}
+                <div className={`camera-transfer__list${collapsed ? " is-collapsed" : ""}`}>
+                  {collapsed || !assigned.length ? <span className="camera-transfer__assigned-count">({assigned.length})</span> : null}
+                  {!collapsed && assigned.length ? <CameraTransferGrid maxColumns={3}>
+                    <button type="button" className="camera-sheet__all" aria-pressed={selectedRemoveIds.length === assigned.length}
+                      onClick={() => setPendingRemove(selectedRemoveIds.length === assigned.length ? [] : [...assigned])}>
+                      <Check on={selectedRemoveIds.length === assigned.length} mixed={selectedRemoveIds.length > 0 && selectedRemoveIds.length < assigned.length} />
+                      <span className="camera-sheet__all-label">{selectedRemoveIds.length === assigned.length ? "Deselect all" : "Select all"}</span>
+                      <span className="camera-sheet__all-count">({assigned.length})</span>
+                    </button>
+                    {assignedEntries.map(entry => renderCameraRow(entry, "assigned"))}
+                  </CameraTransferGrid> : null}
+                </div>
+                {collapsed ? <>
+                  <button type="button" className="camera-transfer__expand-target" aria-label="Expand Assigned"
+                    aria-expanded="false" aria-describedby={expandTipId} onClick={() => setCollapsed(false)} />
+                  <span className="camera-transfer__expand-tooltip" id={expandTipId} role="tooltip">Expand Assigned</span>
+                </> : null}
+              </section>
             </div>
+            <span className="camera-transfer__announcement" role="status" aria-live="polite">{announcement}</span>
           </div>
         </div>
         <div className="event-sheet__actions camera-sheet__actions">
           <button type="button" className="event-sheet__cancel" onClick={onClose}>
             Cancel
           </button>
-          <button type="button" className="event-sheet__save" disabled={assigned.length === 0} onClick={requestApply}>
-            Apply
+          <button type="button" className="event-sheet__save" disabled={assigned.length === 0 && initialIds.length === 0} onClick={requestAssign}>
+            Assign ({assigned.length})
           </button>
         </div>
       </section>
@@ -460,7 +411,7 @@ export default function CameraSheet({ initialIds = [], eventTypeIds = [], onClos
               ? `${report.failed.length} camera${report.failed.length === 1 ? "" : "s"} couldn't be reached`
               : "Some cameras can't run these events"
           }
-          confirmLabel={report.failed.length ? "Apply the rest" : "Keep them"}
+          confirmLabel={report.failed.length ? "Assign the rest" : "Keep them"}
           onCancel={() => setReport(null)}
           onConfirm={() => onAssign(report.kept)}
         >
@@ -503,7 +454,32 @@ export default function CameraSheet({ initialIds = [], eventTypeIds = [], onClos
 function Check({ on, mixed = false }) {
   return (
     <span className={["camera-sheet__check", on ? "is-on" : "", mixed ? "is-mixed" : ""].filter(Boolean).join(" ")}>
-      {on ? <img src="/assets/alarm-rules/cameras/check.svg" alt="" /> : mixed ? <i /> : null}
+      {on ? <img src="/assets/alarm-rules/cameras/selection-check.svg" alt="" /> : mixed ? <i /> : null}
     </span>
   );
+}
+
+function TransferAction({label, icon, disabled, onClick}) {
+  return <span className="camera-transfer__action" data-tooltip={label}>
+    <button type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick}>
+      <img src={`/assets/alarm-rules/cameras/transfer/${icon}.svg`} alt="" />
+    </button>
+  </span>;
+}
+
+function CameraTransferGrid({children, maxColumns}) {
+  const ref = useRef(null);
+  const [columns, setColumns] = useState(1);
+  useLayoutEffect(() => {
+    const grid = ref.current;
+    if (!grid) return;
+    const resize = new ResizeObserver(([entry]) => {
+      setColumns(Math.max(1, Math.min(maxColumns, Math.floor((entry.contentRect.width + 16) / 190))));
+    });
+    resize.observe(grid);
+    return () => resize.disconnect();
+  }, [maxColumns]);
+  return <div ref={ref} className="camera-transfer__grid" style={{gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`}}>
+    {children}
+  </div>;
 }

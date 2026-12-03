@@ -1,3 +1,4 @@
+import { activeRuleSection } from "../../../shared/utils/active-rule-section";
 import { useReviewState, useReviewScope, useReviewScroll } from "../hooks/useReviewSession";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CAMERAS } from "../data/alarm-cameras";
@@ -132,6 +133,9 @@ export default function NewAlarmRule({ initial = null, rules = [], exceptionCata
   const [savedSchedule, setSavedSchedule] = useReviewState("NewAlarmRule:savedSchedule", initial?.schedule ?? null);
   const [attemptedSave, setAttemptedSave] = useReviewState("NewAlarmRule:attemptedSave", false);
   const [guard, setGuard] = useReviewState("NewAlarmRule:guard", null);
+  useEffect(() => {
+    if (guard && !["leave", "delete", "error", "save"].includes(guard.kind)) setGuard(null);
+  }, [guard]);
   const [baseKey] = useState(() =>
     draftKey({
       name: (initial?.name ?? "").trim(),
@@ -151,7 +155,6 @@ export default function NewAlarmRule({ initial = null, rules = [], exceptionCata
   const savedPeople = savedPeopleIds
     .map((id) => PEOPLE.find((person) => person.id === id))
     .filter(Boolean);
-  const missingPeople = savedPeopleIds.filter((id) => !PEOPLE.some((person) => person.id === id));
   const fieldErrors = {};
   if (!name.trim()) fieldErrors.name = "Enter a name for this rule.";
   else if (rules.some((rule) => rule.locked && rule.id !== initial?.id && rule.name.trim().toLowerCase() === name.trim().toLowerCase())) {
@@ -212,7 +215,7 @@ export default function NewAlarmRule({ initial = null, rules = [], exceptionCata
     if (result?.ok === false) setGuard({ kind: "error", message: result.message });
   };
 
-  const requestSave = (conflictAck = false) => {
+  const requestSave = () => {
     setAttemptedSave(true);
     const firstError = ["name", "events", "schedules", "exceptions", "cameras"].find((id) => fieldErrors[id]);
     if (firstError) {
@@ -222,10 +225,6 @@ export default function NewAlarmRule({ initial = null, rules = [], exceptionCata
         control?.focus({ preventScroll: true });
         (section ?? control)?.scrollIntoView({ block: "center" });
       });
-      return;
-    }
-    if (initial?.revision > 1 && !conflictAck) {
-      setGuard({ kind: "conflict" });
       return;
     }
     const hard = [];
@@ -244,13 +243,6 @@ export default function NewAlarmRule({ initial = null, rules = [], exceptionCata
       (rule) => rule.id !== initial?.id && rule.name.trim().toLowerCase() === name.trim().toLowerCase(),
     );
     if (duplicate) soft.push(`Another rule is already named ${name.trim()}. Rename this one so the list can tell them apart.`);
-    if (missingPeople.length) {
-      soft.push(
-        missingPeople.length === 1
-          ? "1 person on this rule was removed from the registry. Remove them in Event types, or save anyway and that person stays off the rule."
-          : `${missingPeople.length} people on this rule were removed from the registry. Remove them in Event types, or save anyway and they stay off the rule.`,
-      );
-    }
     if (hard.length || soft.length) {
       setGuard({ kind: "save", hard, soft });
       return;
@@ -270,11 +262,17 @@ export default function NewAlarmRule({ initial = null, rules = [], exceptionCata
     if (!event || returnSection || events.open || schedule.open || cameras.open || exceptions.open) return;
     if (anchorPositionRef.current && Math.abs(body.scrollTop - anchorPositionRef.current.top) < 1) return;
     anchorPositionRef.current = null;
-    const line = body.getBoundingClientRect().top + 60;
-    let current = sections[0]?.id ?? "name";
-    sections.forEach((item) => {
+    const viewport = body.getBoundingClientRect();
+    const current = activeRuleSection(sections.flatMap((item) => {
       const node = document.getElementById(`alarm-section-${item.id}`);
-      if (node && node.getBoundingClientRect().top <= line) current = item.id;
+      return node ? [{ id: item.id, top: node.getBoundingClientRect().top }] : [];
+    }), {
+      scrollTop: body.scrollTop,
+      scrollHeight: body.scrollHeight,
+      clientHeight: body.clientHeight,
+      viewportTop: viewport.top,
+      viewportBottom: viewport.bottom,
+      bottomInset: parseFloat(getComputedStyle(body).paddingBottom) || 16,
     });
     setSectionId((value) => (value === current ? value : current));
   };
@@ -329,12 +327,11 @@ export default function NewAlarmRule({ initial = null, rules = [], exceptionCata
     const onEdit = () => openRow(row);
     return (
       <section className={`alarm-rule__section${applied ? "" : " is-empty"}${sectionId === row.id ? " is-current" : ""}${visibleErrors[row.id] ? " has-error" : ""}`} id={`alarm-section-${row.id}`} key={row.id} aria-describedby={visibleErrors[row.id] ? `alarm-error-${row.id}` : undefined}>
-        {applied ? <header className="alarm-rule__section-head">
+        {applied ? <button type="button" className="alarm-rule__section-head" aria-label={editLabel} aria-invalid={Boolean(visibleErrors[row.id])} aria-describedby={visibleErrors[row.id] ? `alarm-error-${row.id}` : undefined} onClick={onEdit}>
           <span>{row.label}</span>
-          <button type="button" className="alarm-rule__section-edit" aria-label={editLabel} aria-invalid={Boolean(visibleErrors[row.id])} aria-describedby={visibleErrors[row.id] ? `alarm-error-${row.id}` : undefined} onClick={onEdit}>
-            <img src="/assets/alarm-rules/edit.svg" alt="" />
-          </button>
-        </header> : null}
+          <span className="alarm-rule__section-edit-label" aria-hidden="true">Edit</span>
+          <span className="alarm-rule__section-edit" aria-hidden="true"><img src="/assets/alarm-rules/edit.svg" alt="" /></span>
+        </button> : null}
         <div className={`alarm-rule__section-body is-${row.id}${applied ? "" : " is-empty"}`}>
           {applied ? body : (
             <div className="alarm-rule__add-shell">
@@ -404,7 +401,7 @@ export default function NewAlarmRule({ initial = null, rules = [], exceptionCata
           <header className="alarm-rule__header">
             <span className="alarm-rule__mark" aria-hidden="true">
               <span className="alarm-rule__mark-spin">
-                <img src="/assets/alarm-rules/rule-mark.svg" alt="" />
+                <img src="/assets/alarm-rules/header-placeholder.svg" alt="" />
               </span>
             </span>
             <div className="alarm-rule__heading">
@@ -500,16 +497,6 @@ export default function NewAlarmRule({ initial = null, rules = [], exceptionCata
                           ) : null}
                         </div>
                       ) : null}
-                      {type.id === "people" && missingPeople.length ? (
-                        <p className="alarm-rule__warn">
-                          {missingPeople.length === 1
-                            ? "1 person was removed from the registry."
-                            : `${missingPeople.length} people were removed from the registry.`}
-                          <button type="button" onClick={() => setSavedPeopleIds(savedPeople.map((person) => person.id))}>
-                            Remove them
-                          </button>
-                        </p>
-                      ) : null}
                     </div>
                   ))}
                 </div>
@@ -525,7 +512,7 @@ export default function NewAlarmRule({ initial = null, rules = [], exceptionCata
                       <span />
                       <div className="alarm-rule__week-scale">
                         {HOURS.map((hour, index) => (
-                          <span key={hour} style={{ left: `${((index + 0.5) / HOURS.length) * 100}%` }}>
+                          <span key={hour} style={{ left: `${(index / HOURS.length) * 100}%` }}>
                             {hour}
                           </span>
                         ))}
@@ -548,7 +535,7 @@ export default function NewAlarmRule({ initial = null, rules = [], exceptionCata
                         >
                           <div className="alarm-rule__week-grid" aria-hidden="true">
                             {HOURS.map((hour, index) => (
-                              <span key={hour} style={{ left: `${((index + 0.5) / HOURS.length) * 100}%` }}>
+                              <span key={hour} style={{ left: `${(index / HOURS.length) * 100}%` }}>
                                 <img src="/assets/alarm-rules/schedule/gridline.svg" alt="" />
                               </span>
                             ))}
@@ -602,7 +589,7 @@ export default function NewAlarmRule({ initial = null, rules = [], exceptionCata
         <button
           type="button"
           className="alarm-rule__create"
-          onClick={() => requestSave(false)}
+          onClick={requestSave}
         >
           {initial ? "Save" : "Create Alarm Rule"}
         </button>
@@ -630,6 +617,8 @@ export default function NewAlarmRule({ initial = null, rules = [], exceptionCata
           leaving={cameras.leaving}
           initialIds={savedCameraIds}
           eventTypeIds={eventTypeIds}
+          rules={rules}
+          currentRuleId={initial?.id}
           onClose={() => setCamerasOpen(false)}
           onAssign={(ids) => {
             setSavedCameraIds(ids);
@@ -689,20 +678,6 @@ export default function NewAlarmRule({ initial = null, rules = [], exceptionCata
           <p>
             You are about to delete this rule. Are you sure? It leaves the list. Alarms already in Live Events stay.
           </p>
-        </RuleGuard>
-      ) : null}
-      {guard?.kind === "conflict" ? (
-        <RuleGuard
-          title="This rule changed"
-          confirmLabel="Keep mine"
-          cancelLabel="Discard mine"
-          onCancel={onClose}
-          onConfirm={() => {
-            setGuard(null);
-            requestSave(true);
-          }}
-        >
-          <p>Someone updated this rule while it was open. Keeping yours overwrites that change.</p>
         </RuleGuard>
       ) : null}
       {guard?.kind === "error" ? (

@@ -1,3 +1,5 @@
+import NewExceptionLayout from "../../../shared/components/NewExceptionLayout";
+import TimeRangeDialog from "./TimeRangeDialog";
 import { useReviewState, useReviewScope } from "../hooks/useReviewSession";
 import { useEffect, useId, useRef, useState } from "react";
 import { defaultNextExceptionRange, parseTimeInput, toTimeInput, validateExceptionTimeRanges } from "../utils/exceptionTimeRanges";
@@ -94,7 +96,7 @@ function monthCells(cursor) {
   return weeks.filter((week) => week.some((day) => day.getMonth() === cursor.getMonth()));
 }
 
-export default function NewExceptionSheet({
+function LegacyNewExceptionSheet({
   initial = null,
   scheduleRanges = null,
   zone,
@@ -174,6 +176,7 @@ export default function NewExceptionSheet({
   };
 
   const invalidRanges = type === "hours" && !rangeValidation.valid;
+  const incomplete = !name.trim() || invalidRanges || (type !== "temporary" && !selected.size) || (type === "day" && !LIKE_DAYS.includes(likeDay)) || (type === "schedule" && !chosenSchedule);
   const updateRange = (id, field, value) => setRangeDrafts((rows) =>
     rows.map((row) => row.id === id ? { ...row, [field]: value } : row),
   );
@@ -408,22 +411,20 @@ export default function NewExceptionSheet({
           </section>
         </div>
         <div className="event-sheet__actions exception-new__actions">
-          {block ? <p className="exception-new__block">{block}</p> : null}
+          {block ? <p className="exception-new__block" role="alert">{block}</p> : null}
           <button type="button" className="event-sheet__cancel" onClick={onBack}>
             Cancel
           </button>
           <button
             type="button"
-            className="event-sheet__save"
-            disabled={
-              !name.trim() ||
-              invalidRanges ||
-              (type !== "temporary" && selected.size === 0) ||
-              (type === "day" && !LIKE_DAYS.includes(likeDay)) ||
-              (type === "schedule" && !chosenSchedule)
-            }
+            className={`event-sheet__save${incomplete?' is-incomplete':''}`}
             onClick={() => {
-              if (invalidRanges) return;
+              if (invalidRanges) {
+                setTouchedRows(Object.fromEntries(rangeDrafts.map(row=>[row.id,true])));
+                setActiveRow(null);
+                setBlock("Complete the start and end times for each time range.");
+                return;
+              }
               if (!name.trim()) {
                 setBlock("Name this exception.");
                 return;
@@ -467,4 +468,11 @@ export default function NewExceptionSheet({
       </section>
     </div>
   );
+}
+
+export default function NewExceptionSheet(props) {
+  const timelineLayout = !props.section && (!props.initial?.type || props.initial.type === "hours");
+  return timelineLayout
+    ? <NewExceptionLayout {...props} RangeDialog={TimeRangeDialog} />
+    : <LegacyNewExceptionSheet {...props} />;
 }

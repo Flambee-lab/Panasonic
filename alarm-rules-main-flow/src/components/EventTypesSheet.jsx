@@ -1,3 +1,4 @@
+import { WorkspaceSectionMark } from "./WorkspaceNameField";
 import useSheetContentTransition from "../hooks/useSheetContentTransition";
 import { useReviewState, useReviewScope } from "../hooks/useReviewSession";
 import { useEffect, useId, useRef, useState } from "react";
@@ -7,7 +8,7 @@ export const EVENT_TYPES = [
   {
     id: "people",
     title: "Registered people detection",
-    detail: "Lorem ipsum dolor sit amet consectetur. ",
+    detail: "",
     icon: "people",
   },
   {
@@ -25,13 +26,13 @@ export const EVENT_TYPES = [
   {
     id: "vmd",
     title: "AI - VMD ",
-    detail: "Lorem ipsum dolor sit amet consectetur. ",
+    detail: "",
     icon: "vmd",
   },
   {
     id: "extension",
     title: "Extension app event",
-    detail: "Lorem ipsum dolor sit amet consectetur. ",
+    detail: "",
     icon: "extension",
   },
   {
@@ -49,13 +50,13 @@ export const EVENT_TYPES = [
   {
     id: "ocr",
     title: "OCR",
-    detail: "Lorem ipsum dolor sit amet consectetur. ",
+    detail: "",
     icon: "server",
   },
   {
     id: "container",
     title: "Container",
-    detail: "Lorem ipsum dolor sit amet consectetur. ",
+    detail: "",
     icon: "server",
   },
   {
@@ -77,9 +78,11 @@ export const ICONS = {
   server: "/assets/alarm-rules/events/server.svg",
 };
 
-export default function EventTypesSheet({ selectedIds, savedPeopleIds = [], onClose, onSave, leaving = false }) {
+export default function EventTypesSheet({ selectedIds, savedPeopleIds = [], onClose, onSave, leaving = false, inert = false }) {
   useReviewScope("EventTypesSheet");
   const titleId = useId();
+  const errorId = useId();
+  const [attempted, setAttempted] = useState(false);
   const peopleTitleId = useId();
   const [draft, setDraft] = useReviewState("EventTypesSheet:draft", () => new Set(selectedIds));
   const [peopleOpen, setPeopleOpen] = useReviewState("EventTypesSheet:peopleOpen", false);
@@ -104,16 +107,22 @@ export default function EventTypesSheet({ selectedIds, savedPeopleIds = [], onCl
 
   useEffect(() => {
     const onKey = (event) => {
-      if (event.key !== "Escape") return;
+      if (inert || event.key !== "Escape") return;
       if (peopleOpen) closePeople();
       else onClose();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [onClose, peopleOpen]);
+  }, [onClose, peopleOpen, inert]);
 
 
   const peopleApplied = appliedPeopleIds.length > 0;
+  const valid = draft.size > 0 && (!draft.has("people") || peopleApplied);
+  const save = () => {
+    setAttempted(true);
+    if (!valid) { requestAnimationFrame(() => panelRef.current?.querySelector('.event-sheet__stack')?.focus()); return; }
+    onSave([...draft], draft.has("people") ? appliedPeopleIds : []);
+  };
   const appliedPeople = appliedPeopleIds
     .map((id) => PEOPLE.find((person) => person.id === id))
     .filter(Boolean);
@@ -139,7 +148,7 @@ export default function EventTypesSheet({ selectedIds, savedPeopleIds = [], onCl
   const sheetClass = ["event-sheet", leaving ? "is-leaving" : ""].filter(Boolean).join(" ");
 
   return (
-    <div className={sheetClass} role="presentation">
+    <div className={sheetClass} role="presentation" inert={inert || undefined} aria-hidden={inert || undefined}>
       <button type="button" className="event-sheet__backdrop" aria-label="Close" onClick={onClose} />
       <section
         ref={panelRef}
@@ -172,11 +181,7 @@ export default function EventTypesSheet({ selectedIds, savedPeopleIds = [], onCl
           <>
         <header className="event-sheet__header">
           <div className="event-sheet__intro">
-            <span className="event-sheet__mark" aria-hidden="true">
-              <span className="event-sheet__mark-spin">
-                <img src="/assets/alarm-rules/events/mark.svg" alt="" />
-              </span>
-            </span>
+            <WorkspaceSectionMark summary kind="events" tone="modal"/>
             <div className="event-sheet__heading">
               <h2 id={titleId}>Event Types</h2>
               <p>
@@ -190,7 +195,7 @@ export default function EventTypesSheet({ selectedIds, savedPeopleIds = [], onCl
         </header>
 
         <div className="event-sheet__body">
-          <div className="event-sheet__stack">
+          <div className="event-sheet__stack" tabIndex={-1} role="group" aria-label="Event type selection" aria-invalid={attempted&&!valid||undefined} aria-describedby={attempted&&!valid?errorId:undefined}>
           {peopleApplied ? (
             <div className={`people-applied${recentPeople ? " is-recent" : ""}`}>
               <div className="people-applied__lead">
@@ -199,7 +204,6 @@ export default function EventTypesSheet({ selectedIds, savedPeopleIds = [], onCl
                 </span>
                 <span className="event-type__copy">
                   <strong>Registered people detection</strong>
-                  <span>Lorem ipsum dolor sit amet consectetur. </span>
                 </span>
               </div>
               <div className={`people-applied__chips${appliedPeople.length + (appliedPeople.length >= 3 ? 1 : 0) > 4 ? " is-wrapped" : ""}`}>
@@ -254,47 +258,41 @@ export default function EventTypesSheet({ selectedIds, savedPeopleIds = [], onCl
           ) : null}
           <div className={`event-sheet__grid${peopleApplied ? " is-settled" : ""}`}>
             {visibleTypes.map((type) => {
-              const available = type.id === "people";
-              const selected = available && draft.has(type.id);
+              const selected = draft.has(type.id);
               return (
                 <div
-                  className={`event-type${selected ? " is-selected" : ""}${
-                    available ? " is-action" : " is-disabled"
-                  }`}
+                  className={`event-type is-action${selected ? " is-selected" : ""}`}
                   key={type.id}
-                  aria-disabled={!available || undefined}
                 >
-                  {type.id === "people" ? (
+                  {
                     <button
                       type="button"
                       className="event-type__surface"
-                      aria-label="Open Registered people detection"
-                      onClick={() => changeView(true)}
+                      aria-label={type.id==='people'?'Open Registered people detection':`Select ${type.title.trim()}`}
+                      aria-pressed={selected}
+                      onClick={() => {if(type.id==='people')changeView(true);else setDraft(current=>{const next=new Set(current);if(next.has(type.id))next.delete(type.id);else next.add(type.id);return next;});}}
                     />
-                  ) : null}
+                  }
                   <span className={`event-type__icon event-type__icon--${type.icon}`} aria-hidden="true">
                     <img src={ICONS[type.icon]} alt="" />
                   </span>
                   <span className="event-type__copy">
                     <strong>{type.title}</strong>
-                    <span>{type.detail}</span>
+                    {selected ? <small className="event-type__selected-label">Selected</small> : null}
                   </span>
                   <button
                     type="button"
                     className="event-type__add"
-                    disabled={!available}
                     aria-pressed={selected}
                     aria-label={selected ? `Remove ${type.title.trim()}` : `Add ${type.title.trim()}`}
                     onClick={(event) => {
                       event.stopPropagation();
                       if (type.id === "people") changeView(true);
+                      else setDraft(current => {const next = new Set(current); if (next.has(type.id)) next.delete(type.id); else next.add(type.id); return next;});
 
                     }}
                   >
-                    <img
-                      src={`/assets/alarm-rules/events/${available ? "add" : "add-disabled"}.svg`}
-                      alt=""
-                    />
+                    {selected ? <span aria-hidden="true">−</span> : <img src="/assets/alarm-rules/events/add.svg" alt=""/>}
                   </button>
                 </div>
               );
@@ -303,14 +301,15 @@ export default function EventTypesSheet({ selectedIds, savedPeopleIds = [], onCl
           </div>
         </div>
 
+        {attempted&&!valid?<p className="modal-validation" role="alert" id={errorId}>Choose at least one event type.</p>:null}
         <div className="event-sheet__actions">
           <button type="button" className="event-sheet__cancel" onClick={onClose}>
             Cancel
           </button>
           <button
             type="button"
-            className="event-sheet__save"
-            onClick={() => onSave([...draft].filter((id) => id === "people"), appliedPeopleIds)}
+            className={`event-sheet__save${!valid?' is-incomplete':''}`}
+            onClick={save}
           >
             Save event types
           </button>
