@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 const browser=await chromium.launch();const page=await browser.newPage({viewport:{width:1728,height:966}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
 try{
- await page.goto(`${process.env.BASE_URL || 'http://127.0.0.1:5175'}/alarm-rules`);await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();await page.getByRole('button',{name:/Add cameras/}).click();await page.waitForTimeout(450);
+ await page.goto(`${process.env.BASE_URL || 'http://127.0.0.1:5175'}/alarm-rules`);await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules & Exceptions',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();await page.getByRole('button',{name:/Add cameras/}).click();await page.waitForTimeout(450);
  const panel=page.locator('.exception-sheet__panel');const height=(await panel.boundingBox()).height;
  const rows=()=>page.locator('.camera-sheet__row:not([aria-disabled="true"])');for(let i=0;i<8;i++)await rows().nth(i).click();await page.getByRole('switch',{name:'See only selected',exact:true}).click();
  const id=await rows().first().getAttribute('data-camera-id');const first=page.locator(`[data-camera-id="${id}"]`);const secondId=await rows().nth(1).getAttribute('data-camera-id');const second=page.locator(`[data-camera-id="${secondId}"]`);const before=await second.boundingBox();

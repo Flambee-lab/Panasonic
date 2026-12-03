@@ -93,7 +93,7 @@ try {
   await page.keyboard.press("Escape");
   assert.equal(await page.getByRole("dialog").isVisible(), false);
   await page.getByRole("button", { name: "Settings", exact: true }).click();
-  assert.ok(await page.getByRole("menuitem", { name: "Alarm rules", exact: true }).isVisible());
+  assert.ok(await page.getByRole("menuitem", { name: "Alarm rules & Exceptions", exact: true }).isVisible());
   await page.keyboard.press("Escape");
   assert.equal(await page.getByRole("menu").count(), 0);
   await page.getByRole("button", { name: "Got it", exact: true }).click();
@@ -107,7 +107,7 @@ try {
   const liveComment = page.getByRole("textbox", { name: "Comment for event-1", exact: true });
   await liveComment.fill("Keep this comment after editing rules");
   await page.getByRole("button", { name: "Settings", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Alarm rules", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Alarm rules & Exceptions", exact: true }).click();
   const rules = page.getByRole("dialog", { name: "Alarm rules", exact: true });
   await rules.getByRole("switch", { name: "After hours", exact: true }).click();
   await rules.getByRole("button", { name: "New Alarm Rule", exact: true }).click();
@@ -127,7 +127,7 @@ try {
   console.log("✓ Integrated flow: open rules, toggle, create, edit, return without losing comments");
 
   await page.getByRole("button", { name: "Settings", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Alarm rules", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Alarm rules & Exceptions", exact: true }).click();
   await page.reload();
   await page.getByRole("button", { name: "New Alarm Rule", exact: true }).click();
   await page.getByRole("textbox", { name: "Name", exact: true }).fill("Reload review draft");

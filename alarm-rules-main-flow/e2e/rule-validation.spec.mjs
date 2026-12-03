@@ -9,7 +9,7 @@ const create=()=>page.getByRole('button',{name:'Create Alarm Rule',exact:true});
 try {
  await page.goto(`${base}/alarm-rules`);
  await page.getByRole('button',{name:'Settings',exact:true}).click();
- await page.getByRole('menuitem',{name:'Alarm rules',exact:true}).click();
+ await page.getByRole('menuitem',{name:'Alarm rules & Exceptions',exact:true}).click();
  await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();
  assert.ok(await create().isEnabled());
  assert.equal(await page.locator('.alarm-rule__field-error').count(),0);

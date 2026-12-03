@@ -4,7 +4,7 @@ const browser=await chromium.launch();
 try {
  const page=await browser.newPage({viewport:{width:1366,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(`${process.env.BASE_URL||'http://127.0.0.1:5173'}/alarm-rules`);
- await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();await page.getByRole('button',{name:/Add exceptions/}).click();await page.getByRole('button',{name:'New exception',exact:true}).click();
+ await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules & Exceptions',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();await page.getByRole('button',{name:/Add exceptions/}).click();await page.getByRole('button',{name:'New exception',exact:true}).click();
  const form=page.locator('.exception-layout');await form.waitFor();await page.waitForTimeout(600);
  await form.getByRole('textbox',{name:'Exception name',exact:true}).fill('Early closing');
  await form.screenshot({path:'/tmp/panasonic-new-exception-layout.png'});

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 const browser=await chromium.launch();try {
  const page=await browser.newPage({viewport:{width:1366,height:768}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto(`${process.env.BASE_URL||'http://127.0.0.1:5173'}/alarm-rules`);await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();await page.getByRole('button',{name:/Add cameras/}).click();await page.waitForTimeout(500);
+ await page.goto(`${process.env.BASE_URL||'http://127.0.0.1:5173'}/alarm-rules`);await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules & Exceptions',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();await page.getByRole('button',{name:/Add cameras/}).click();await page.waitForTimeout(500);
  const sheet=page.locator('.camera-sheet');const rows=()=>sheet.locator('.camera-sheet__row:not([aria-disabled="true"])');
  assert.equal(await sheet.locator('h2').innerText(),'Select the cameras to which the rule will apply');assert.equal(await sheet.getByRole('button',{name:'Apply (0)',exact:true}).isEnabled(),false);
  await sheet.screenshot({path:'/tmp/panasonic-affected-cameras-empty.png'});

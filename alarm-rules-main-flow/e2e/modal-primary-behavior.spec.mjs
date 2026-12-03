@@ -6,7 +6,7 @@ try {
  page.on('pageerror',e=>errors.push(e.message));
  await page.clock.setFixedTime(new Date('2026-11-03T12:00:00Z'));
  await page.goto(`${process.env.BASE_URL||'http://127.0.0.1:5173'}/alarm-rules`);
- await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();
+ await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules & Exceptions',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();
  const incomplete=async(button,expected=true)=>{assert.equal(await button.isEnabled(),true);assert.equal(await button.evaluate(n=>n.classList.contains('is-incomplete')),expected);};
  const geometry=async(footer)=>{const values=await footer.locator(':scope > button').evaluateAll(ns=>ns.map(n=>{const s=getComputedStyle(n);return {h:n.getBoundingClientRect().height,top:s.paddingTop,bottom:s.paddingBottom,align:s.alignItems,justify:s.justifyContent};}));assert.ok(values.length>=2);for(const s of values){assert.equal(s.h,36);assert.equal(s.top,'0px');assert.equal(s.bottom,'0px');assert.equal(s.align,'center');assert.equal(s.justify,'center');}};
  // Required event types and people: no empty save, both primaries remain clickable.

@@ -16,7 +16,7 @@ async function shell(panelSelector,bodySelector,footerSelector){
  assert.ok(Math.abs(f.y+f.height-p.y-p.height)<2);
 }
 try {
- await page.goto(`${base}/alarm-rules`);await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();
+ await page.goto(`${base}/alarm-rules`);await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules & Exceptions',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();
  await page.getByRole('button',{name:/Add event types/}).click();await shell('.event-sheet__panel','.event-sheet__body','.event-sheet__actions');
  await page.getByRole('button',{name:/^(Add|Edit) Registered people detection$/}).click();
  await shell('.event-sheet__panel','.people-sheet__body','.people-sheet__actions');

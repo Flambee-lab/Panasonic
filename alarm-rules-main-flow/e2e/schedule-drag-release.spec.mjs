@@ -39,7 +39,7 @@ async function expectCanceled() {
 try {
   await page.goto(`${base}/alarm-rules`);
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Alarm rules', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Alarm rules & Exceptions', exact: true }).click();
   await page.getByRole('button', { name: 'New Alarm Rule', exact: true }).click();
   await page.getByRole('button', { name: /Add schedule/ }).click();
   await page.waitForTimeout(600);

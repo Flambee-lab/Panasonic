@@ -23,7 +23,7 @@ async function timeValue(field) {
 }
 try {
  await page.goto(`${process.env.BASE_URL || 'http://127.0.0.1:5175'}/alarm-rules`);
- await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();
+ await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules & Exceptions',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();
  await page.getByRole('button',{name:/Add exceptions/}).click();await page.getByRole('button',{name:'New exception',exact:true}).click();await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Exception name');
  await page.getByRole('textbox',{name:'Exception name',exact:true}).fill('Night event');await page.getByRole('button',{name:'November 27, 2026',exact:true}).click();await page.getByRole('button',{name:'Repeat every year',exact:true}).click();
  const start=timeField('Start time'),end=timeField('End time');await fillTime(start,'19:00');await fillTime(end,'06:00');assert.ok(await page.getByText('Ends the next day',{exact:true}).isVisible());

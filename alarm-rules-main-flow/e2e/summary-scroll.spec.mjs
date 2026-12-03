@@ -32,7 +32,7 @@ try {
  const draft=await browser.newPage({viewport:{width:1366,height:900}});
  await draft.goto(`${base}/alarm-rules`);
  await draft.getByRole('button',{name:'Settings',exact:true}).click();
- await draft.getByRole('menuitem',{name:'Alarm rules',exact:true}).click();
+ await draft.getByRole('menuitem',{name:'Alarm rules & Exceptions',exact:true}).click();
  await draft.getByRole('button',{name:'New Alarm Rule',exact:true}).click();
  await draft.getByRole('navigation',{name:'Rule sections',exact:true}).waitFor();
  assert.equal(await draft.locator('.alarm-rule__section').count(),4);
@@ -75,7 +75,7 @@ try {
  });
  await page.reload();
  await page.getByRole('button',{name:'Settings',exact:true}).click();
- await page.getByRole('menuitem',{name:'Alarm rules',exact:true}).click();
+ await page.getByRole('menuitem',{name:'Alarm rules & Exceptions',exact:true}).click();
  await page.getByRole('button',{name:'Edit After hours',exact:true}).click();
  await nav.waitFor();
  assert.equal(await page.locator('.summary-exceptions__row').count(),4);

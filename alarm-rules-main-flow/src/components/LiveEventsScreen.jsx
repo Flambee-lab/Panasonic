@@ -163,7 +163,7 @@ export default function LiveEventsScreen({ onOpenAlarmRules }) {
               {tipVisible ? <div className="le-tip"><button type="button" onClick={() => setTipVisible(false)}>Got it</button><span aria-hidden="true">|</span><button type="button" onClick={openRules}>Set a rule for when events trigger alarms in Live Events →</button></div> : null}
               <div className="le-settings" ref={settings}>
                 <button type="button" className="le-settings__button" aria-label="Settings" aria-haspopup="menu" aria-expanded={settingsOpen} onClick={() => setSettingsOpen(!settingsOpen)}><Asset name="imgIcon5" /></button>
-                {settingsOpen ? <div className="le-menu" role="menu"><button type="button" role="menuitem" disabled>Option 1</button><button type="button" role="menuitem" disabled>Option 2</button><button type="button" role="menuitem" onClick={openRules}>Alarm rules</button></div> : null}
+                {settingsOpen ? <div className="le-menu le-menu--settings" role="menu"><button type="button" role="menuitem" disabled>Option 1</button><button type="button" role="menuitem" disabled>Option 2</button><button type="button" role="menuitem" onClick={openRules}>Alarm rules &amp; Exceptions</button></div> : null}
               </div>
             </div>
           </header>

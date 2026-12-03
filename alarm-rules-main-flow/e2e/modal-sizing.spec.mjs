@@ -10,7 +10,7 @@ try {
   const size=selector=>page.locator(selector).evaluate(p=>p.offsetHeight);
   await page.goto(`${base}/alarm-rules`);
   await page.getByRole('button',{name:'Settings',exact:true}).click();
-  await page.getByRole('menuitem',{name:'Alarm rules',exact:true}).click();
+  await page.getByRole('menuitem',{name:'Alarm rules & Exceptions',exact:true}).click();
   await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();
   await page.getByRole('button',{name:/Add exceptions/}).click();
   await idle('.exception-sheet__panel');

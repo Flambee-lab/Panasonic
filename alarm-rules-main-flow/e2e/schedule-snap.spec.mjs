@@ -7,7 +7,7 @@ assert.deepEqual(snapScheduleRange(647,367,5),{start:365,end:645,head:365});
 assert.deepEqual(snapScheduleRange(1438,1440,5),{start:1435,end:1440,head:1440});
 const browser=await chromium.launch();
 try{
-const p=await browser.newPage({viewport:{width:1366,height:900}});await p.goto(`${process.env.BASE_URL||'http://127.0.0.1:5173'}/alarm-rules`);await p.getByRole('button',{name:'Settings',exact:true}).click();await p.getByRole('menuitem',{name:'Alarm rules',exact:true}).click();await p.getByRole('button',{name:'New Alarm Rule',exact:true}).click();await p.getByRole('button',{name:/Add schedule/}).click();await p.waitForTimeout(600);
+const p=await browser.newPage({viewport:{width:1366,height:900}});await p.goto(`${process.env.BASE_URL||'http://127.0.0.1:5173'}/alarm-rules`);await p.getByRole('button',{name:'Settings',exact:true}).click();await p.getByRole('menuitem',{name:'Alarm rules & Exceptions',exact:true}).click();await p.getByRole('button',{name:'New Alarm Rule',exact:true}).click();await p.getByRole('button',{name:/Add schedule/}).click();await p.waitForTimeout(600);
 assert.equal(await p.locator('.schedule-sheet__snap-hint').count(),0);
 assert.ok(await p.getByText('Event alarms will appear only during the added timeranges, unless an exception applies.',{exact:true}).isVisible());
 const bar=p.locator('.schedule-sheet__bar').first(),dialog=p.locator('.range-dialog__panel');

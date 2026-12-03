@@ -4,7 +4,7 @@ const browser=await chromium.launch();
 try {
 const page=await browser.newPage({viewport:{width:1366,height:900}});
 await page.goto(`${process.env.BASE_URL||'http://127.0.0.1:5173'}/alarm-rules`);
-await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();await page.getByRole('button',{name:/Add schedule/}).click();await page.waitForTimeout(600);
+await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules & Exceptions',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();await page.getByRole('button',{name:/Add schedule/}).click();await page.waitForTimeout(600);
 assert.deepEqual(await page.locator('.schedule-sheet__hours-track span').allTextContents(),['12 AM','2 AM','4 AM','6 AM','8 AM','10 AM','12 PM','2 PM','4 PM','6 PM','8 PM','10 PM']);
 const bar=page.locator('.schedule-sheet__bar').first();await bar.click({position:{x:200,y:19}});
 const dialog=page.locator('.range-dialog__panel');await dialog.waitFor();

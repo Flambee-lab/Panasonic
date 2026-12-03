@@ -6,7 +6,7 @@ assert.equal(cameraMatchesCapabilities({unsupported:['people']},['people','vehic
 assert.equal(cameraMatchesCapabilities({unsupported:['sound']},['people'],['sound']),false);
 const browser=await chromium.launch();try {
  const page=await browser.newPage({viewport:{width:1366,height:768}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto(`${process.env.BASE_URL||'http://127.0.0.1:5173'}/alarm-rules`);await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();await page.getByRole('button',{name:/Add cameras/}).click();await page.waitForTimeout(500);
+ await page.goto(`${process.env.BASE_URL||'http://127.0.0.1:5173'}/alarm-rules`);await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules & Exceptions',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();await page.getByRole('button',{name:/Add cameras/}).click();await page.waitForTimeout(500);
  const sheet=page.locator('.camera-sheet'),objects=sheet.getByRole('button',{name:'Filter cameras by Objects',exact:true}),events=sheet.getByRole('button',{name:'Filter cameras by Events',exact:true});
  await objects.click();let menu=sheet.getByRole('listbox',{name:'Objects',exact:true});
  assert.deepEqual(await menu.getByRole('option').allTextContents(),['Face','People','Vehicle','Others','LPR']);

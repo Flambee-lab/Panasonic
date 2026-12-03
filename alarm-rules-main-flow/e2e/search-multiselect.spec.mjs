@@ -4,7 +4,7 @@ const browser=await chromium.launch();
 const page=await browser.newPage({viewport:{width:1728,height:966}});
 try {
  await page.goto(`${process.env.BASE_URL || 'http://127.0.0.1:5175'}/alarm-rules`);
- await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();
+ await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules & Exceptions',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();
  await page.getByRole('button',{name:/Add cameras/}).click();await page.waitForTimeout(500);
  const cameraPanel=page.locator('.exception-sheet__panel');
  const height=async panel=>Math.round((await panel.boundingBox()).height);

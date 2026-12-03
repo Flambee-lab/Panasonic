@@ -24,7 +24,7 @@ async function create(start,end){await bar.click({position:{x:5,y:19}});await di
 async function drag(start,end){const b=await bar.boundingBox();b.x+=12;b.width-=24;await page.mouse.move(b.x+b.width*start/1440,b.y+19);await page.mouse.down();await page.mouse.move(b.x+b.width*end/1440,b.y+19,{steps:10});await page.mouse.up();await dialog.waitFor();}
 async function save(){await dialog.getByRole('button',{name:/^Add (new )?time range$/}).click();await dialog.waitFor({state:'detached'});}
 try{
- await page.goto(`${base}/alarm-rules`);await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();await page.getByRole('button',{name:/Add schedule/}).click();await page.waitForTimeout(600);
+ await page.goto(`${base}/alarm-rules`);await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules & Exceptions',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();await page.getByRole('button',{name:/Add schedule/}).click();await page.waitForTimeout(600);
  await page.mouse.move(0,0);assert.equal(await bar.locator('.schedule-sheet__empty').innerText(),'Click or drag');assert.equal(await page.locator('.schedule-sheet__tool:disabled').count(),14);assert.equal(await page.locator('.schedule-sheet__guides span').count(),91);
  await bar.hover();assert.equal(await bar.locator('.schedule-sheet__empty').innerText(),'Click or drag');assert.equal(await bar.locator('.schedule-sheet__empty-outline').evaluate(n=>getComputedStyle(n).visibility),'hidden');
  await create(600,720);await create(840,960);await create(1200,1260);

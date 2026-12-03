@@ -7,7 +7,7 @@ try {
  const base=process.env.BASE_URL||'http://localhost:5173';
  await page.goto(`${base}/alarm-rules`);
  await page.getByRole('button',{name:'Settings',exact:true}).click();
- await page.getByRole('menuitem',{name:'Alarm rules',exact:true}).click();
+ await page.getByRole('menuitem',{name:'Alarm rules & Exceptions',exact:true}).click();
  const workspace=page.locator('.alarm-workspace');
  await workspace.getByRole('heading',{name:'Alarm Rules',exact:true}).waitFor();
  assert.equal(await page.locator('.access-dialog').count(),0);

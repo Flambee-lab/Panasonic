@@ -8,7 +8,7 @@ try {
  await page.clock.setFixedTime(new Date('2026-11-03T12:00:00Z'));
  await page.goto(`${process.env.BASE_URL||'http://127.0.0.1:5173'}/alarm-rules`);
  await page.getByRole('button',{name:'Settings',exact:true}).click();
- await page.getByRole('menuitem',{name:'Alarm rules',exact:true}).click();
+ await page.getByRole('menuitem',{name:'Alarm rules & Exceptions',exact:true}).click();
  await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();
  const open=async()=>{await page.getByRole('button',{name:/Add exceptions|Edit exceptions/}).click();await page.locator('.exception-manager .exception-sheet__panel').waitFor();};
  const panel=page.locator('.exception-manager .exception-sheet__panel');

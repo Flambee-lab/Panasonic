@@ -6,7 +6,7 @@ try {
  for(const height of [768,900]) {
   const page=await browser.newPage({viewport:{width:1366,height}});
   await page.goto(`${base}/alarm-rules`);
-  await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();
+  await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules & Exceptions',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();
   const body=page.locator('.alarm-rule__body');
   const nav=page.getByRole('navigation',{name:'Rule sections',exact:true});
   const camera=nav.getByRole('button',{name:'Affected cameras',exact:true});

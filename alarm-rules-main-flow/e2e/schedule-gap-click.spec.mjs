@@ -5,7 +5,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
   await page.goto(`${process.env.BASE_URL || 'http://127.0.0.1:5173'}/alarm-rules`);
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Alarm rules', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Alarm rules & Exceptions', exact: true }).click();
   await page.getByRole('button', { name: 'New Alarm Rule', exact: true }).click();
   await page.getByRole('button', { name: /Add schedule/ }).click();
   await page.waitForTimeout(600);

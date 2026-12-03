@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 const b=await chromium.launch();try{
  const p=await b.newPage({viewport:{width:1366,height:900}});const errors=[];p.on('pageerror',e=>errors.push(e.message));
- await p.goto(`${process.env.BASE_URL||'http://127.0.0.1:5173'}/alarm-rules`);await p.getByRole('button',{name:'Settings',exact:true}).click();await p.getByRole('menuitem',{name:'Alarm rules',exact:true}).click();await p.getByRole('button',{name:'New Alarm Rule',exact:true}).click();await p.getByRole('button',{name:/Add schedule/}).click();await p.waitForTimeout(600);
+ await p.goto(`${process.env.BASE_URL||'http://127.0.0.1:5173'}/alarm-rules`);await p.getByRole('button',{name:'Settings',exact:true}).click();await p.getByRole('menuitem',{name:'Alarm rules & Exceptions',exact:true}).click();await p.getByRole('button',{name:'New Alarm Rule',exact:true}).click();await p.getByRole('button',{name:/Add schedule/}).click();await p.waitForTimeout(600);
  const bar=p.locator('.schedule-sheet__bar').first(),d=p.locator('.range-dialog__panel');
  const times=async()=>[await d.getByLabel('Start time hour',{exact:true}).inputValue(),await d.getByLabel('Start time minute',{exact:true}).inputValue(),await d.getByLabel('End time hour',{exact:true}).inputValue(),await d.getByLabel('End time minute',{exact:true}).inputValue()];
  for(const mode of ['click','drag','shift-click']){

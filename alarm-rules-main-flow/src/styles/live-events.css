@@ -109,6 +109,7 @@ html, body, #live-events-root { width: 100%; height: 100%; margin: 0; background
 .le-more__icon { display: grid; width: 20px; height: 20px; place-items: center; }
 .le-more__icon img { width: 4px; height: 16px; }
 .le-menu--row { width: 152px; }
+.le-menu--settings { width: 192px; }
 .le-empty { color: #b8b8c1; padding: 40px 20px; }
 .le-preview { width: min(720px, 90vw); border: 1px solid var(--le-border); padding: 20px; background: #24252f; color: white; border-radius: 12px; }
 .le-preview::backdrop { background: rgb(0 0 0 / 70%); }

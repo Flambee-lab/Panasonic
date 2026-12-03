@@ -20,7 +20,7 @@ async function singlePanel() {
 try {
   await page.goto(`${process.env.BASE_URL || 'http://127.0.0.1:5175'}/alarm-rules`);
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Alarm rules', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Alarm rules & Exceptions', exact: true }).click();
   await page.getByRole('button', { name: 'New Alarm Rule', exact: true }).click();
   await page.getByRole('button', { name: /Add exceptions/ }).click();
   await panel.evaluate(n => window.exceptionPanel = n);

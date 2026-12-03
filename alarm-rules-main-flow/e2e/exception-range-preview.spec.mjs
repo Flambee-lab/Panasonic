@@ -4,7 +4,7 @@ const browser=await chromium.launch();
 try {
  const page=await browser.newPage({viewport:{width:1366,height:900}});
  await page.goto('http://127.0.0.1:5173/alarm-rules');
- await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();await page.getByRole('button',{name:/Add exceptions/}).click();await page.getByRole('button',{name:'New exception',exact:true}).click();
+ await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules & Exceptions',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();await page.getByRole('button',{name:/Add exceptions/}).click();await page.getByRole('button',{name:'New exception',exact:true}).click();
  const form=page.locator('.exception-layout');await form.waitFor();await page.waitForTimeout(600);
  const month=await form.locator('.exception-new__month p').innerText();const day=n=>form.getByRole('button',{name:month.replace(' ',` ${n}, `),exact:true});
  const count=()=>form.locator('.is-range-day').count();const selected=()=>form.locator('.exception-new__days [aria-pressed="true"]').count();

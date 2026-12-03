@@ -5,7 +5,7 @@ try{
 const page=await browser.newPage({viewport:{width:1366,height:900}});
 const base=process.env.BASE_URL||'http://127.0.0.1:5173';
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
-await page.goto(`${base}/alarm-rules`);await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();await page.getByRole('button',{name:/Add schedule/}).click();await page.waitForTimeout(600);
+await page.goto(`${base}/alarm-rules`);await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('menuitem',{name:'Alarm rules & Exceptions',exact:true}).click();await page.getByRole('button',{name:'New Alarm Rule',exact:true}).click();await page.getByRole('button',{name:/Add schedule/}).click();await page.waitForTimeout(600);
 const bars=page.locator('.schedule-sheet__bar'),dialog=page.locator('.range-dialog__panel');
 const values=index=>bars.nth(index).locator('.is-range').evaluateAll(ns=>ns.map(n=>[+n.dataset.start,+n.dataset.end]));
 const selected=()=>dialog.locator('.range-dialog__days button[aria-pressed="true"]').allTextContents();
