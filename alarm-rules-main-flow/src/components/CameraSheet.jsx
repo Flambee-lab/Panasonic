@@ -405,7 +405,6 @@ export default function CameraSheet({ initialIds = [], eventTypeIds = [], rules 
                   <button type="button" className="camera-transfer__collapse-button" aria-label="Collapse Assigned" title="Collapse Assigned" onClick={()=>setCollapsed(true)}><img src="/assets/alarm-rules/cameras/transfer/collapse.svg" alt=""/></button>
                 </div>}
                 <div className={`camera-transfer__list${collapsed ? " is-collapsed" : !assigned.length ? " is-empty" : ""}`}>
-                  {!collapsed && !eventTypeIds.length ? <p className="camera-transfer__support-hint">Select event types to see camera support.</p> : null}
                   {assignmentError && assigned.length > 0 ? <p id={assignmentErrorId} className="camera-transfer__validation" role="alert">
                     Select cameras in Unassigned, then use the right arrow to assign them to this rule.
                   </p> : null}
